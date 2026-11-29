@@ -862,7 +862,6 @@ export default function Parts({ params, searchParams }) {
                             </div>
                         </div>
                     </div>
-
                     {isBattery ? (<> <div className="grid grid-cols-2 xs:grid-cols-1 xxs:grid-cols-1 mx-auto xl:px-10 xs:px-3 xxs:px-4 md:px-5 lg:px-6 mt-5 border-2 p-5 rounded-sm">
                         <div className='mt-20 xs:mt-5 xxs:mt-5 sm:mt-5 md:mt-5 lg:mt-10'>
                             <h2 className={`flex items-center font-bold text-3xl mt-3 xs:text-2xl ${playfair_display.className}`}>
@@ -895,9 +894,6 @@ export default function Parts({ params, searchParams }) {
                     </div></>) : (<><div className='sm:max-w-xl lg:max-w-2xl md:max-w-xl xl:max-w-2xl xxl:max-w-2xl mx-auto xs:mx-3 xxs:mx-3 sm:mx-5'>
                         <FormMakeRender formsData={modelsform} mke={make} />
                     </div></>)}
-
-
-
                     <section>
                         {partFiltered.length > 0 ?
                             <Product
@@ -963,51 +959,7 @@ export default function Parts({ params, searchParams }) {
                     </section>
 
 
-                    <section>
-                        <h2
-                            className={`text-black text-4xl text-center md:text-2xl lg:text-3xl font-bold xs:text-xl xxs:text-2xl pt-10 ${firaSans.className}`}
-                        >
-                            Search{" "}
-                            <span className="text-blue-500">
-                                {decodeURIComponent(partEntry.parts)}{" "}
-                            </span>
-                            for Any Models
-                        </h2>
 
-                        <ul className="grid grid-cols-5 md:grid-cols-5 lg:grid-cols-5 md:mx-4 sm:mx-3 xs:grid xs:grid-cols-2 sm:grid sm:grid-cols-6 xxs:grid xxs:grid-cols-2 s:grid s:grid-cols-2 gap-3 xs:gap-1 xxs:gap-1 sm:gap-2 s:gap-2 md:gap-2 xs:mx-4 s:mx-4 xxs:mx-4 md:ml-11 my-10 mx-10">
-                            {makedatas
-                                .filter(post => !excludedMakes.includes(post.make))
-                                .map((post, i) => {
-                                    const isPartAvailable = selectedParts.includes(partEntry.parts);
-
-                                    // Build link conditionally
-                                    const href = isPartAvailable
-                                        ? `/search-by-make/${encodeURIComponent(post.make)}/parts/${encodeURIComponent(partEntry.parts)}`
-                                        : `/get-in-touch`;
-
-                                    return (
-                                        <li key={i} className="border">
-                                            <Link href={href} title={`${post.make} ${decodeURIComponent(partEntry.parts)}`}>
-                                                <span className="h-full hover:border-blue-600 py-3 bg-gray-100 rounded-sm">
-                                                    <Image
-                                                        src={`/img/car-logos/${post.img}`}
-                                                        alt={`${post.make} spare parts`}
-                                                        className="mx-auto m-3"
-                                                        width={70}
-                                                        height={70}
-                                                    />
-                                                    <p className="text-center font-sans font-medium text-lg">
-                                                        <span className="text-blue-600">{post.make}</span>{" "}
-                                                        {decodeURIComponent(partEntry.parts)}
-                                                    </p>
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    );
-                                })
-                            }
-                        </ul>
-                    </section>
 
 
                     <TenEntries />
@@ -1216,8 +1168,8 @@ export default function Parts({ params, searchParams }) {
                                                                 height={120}
                                                             />
                                                         </div>
-                                                        <p className="text-center font-sans font-medium text-base">
-                                                            <span>{make} {post.parts}</span>
+                                                        <p className="font-sans font-medium text-base p-1">
+                                                            {make} {post.parts}
                                                         </p>
                                                     </div>
                                                 </a>
@@ -1227,6 +1179,51 @@ export default function Parts({ params, searchParams }) {
                                 }
                             </ul>
                         </div>
+                    </section>
+                    <section>
+                        <h2
+                            className={`text-black text-4xl text-center md:text-2xl lg:text-3xl font-bold xs:text-xl xxs:text-2xl pt-10 ${firaSans.className}`}
+                        >
+                            Search{" "}
+                            <span className="text-blue-500">
+                                {decodeURIComponent(partEntry.parts)}{" "}
+                            </span>
+                            for Any Models
+                        </h2>
+
+                        <ul className="grid grid-cols-5 md:grid-cols-5 lg:grid-cols-5 md:mx-4 sm:mx-3 xs:grid xs:grid-cols-2 sm:grid sm:grid-cols-6 xxs:grid xxs:grid-cols-2 s:grid s:grid-cols-2 gap-3 xs:gap-1 xxs:gap-1 sm:gap-2 s:gap-2 md:gap-2 xs:mx-4 s:mx-4 xxs:mx-4 md:ml-11 my-10 mx-10">
+                            {makedatas
+                                .filter(post => !excludedMakes.includes(post.make))
+                                .map((post, i) => {
+                                    const isPartAvailable = selectedParts.includes(partEntry.parts);
+
+                                    // Build link conditionally
+                                    const href = isPartAvailable
+                                        ? `/search-by-make/${encodeURIComponent(post.make)}/parts/${encodeURIComponent(partEntry.parts)}`
+                                        : `/get-in-touch`;
+
+                                    return (
+                                        <li key={i} className="border">
+                                            <Link href={href} title={`${post.make} ${decodeURIComponent(partEntry.parts)}`}>
+                                                <span className="h-full hover:border-blue-600 py-3 bg-gray-100 rounded-sm">
+                                                    <Image
+                                                        src={`/img/car-logos/${post.img}`}
+                                                        alt={`${post.make} spare parts`}
+                                                        className="mx-auto m-3"
+                                                        width={70}
+                                                        height={70}
+                                                    />
+                                                    <p className="text-center font-sans font-medium text-lg">
+                                                        <span className="text-blue-600">{post.make}</span>{" "}
+                                                        {decodeURIComponent(partEntry.parts)}
+                                                    </p>
+                                                </span>
+                                            </Link>
+                                        </li>
+                                    );
+                                })
+                            }
+                        </ul>
                     </section>
                 </div>
             )}

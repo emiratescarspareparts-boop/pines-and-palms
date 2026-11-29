@@ -578,78 +578,102 @@
   },
   {
     "id": 849,
-    "year": [
-      1990,
-      1991,
-      1992,
-      1993,
-      1994,
-      1995,
-      1996,
-      1997,
-      1998,
-      1999,
-      2000,
-      2001,
-      2002,
-      2003,
-      2004,
-      2005,
-      2006,
-      2007,
-      2008,
-      2009,
-      2010,
-      2011,
-      2012,
-      2014,
-      2015,
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "Accord",
+    "img": "honda.webp",
     "seo": true,
+    "generations": [
+      {
+        "generation": "4th Generation",
+        "start": 1990,
+        "end": 1993
+      },
+      {
+        "generation": "5th Generation",
+        "start": 1994,
+        "end": 1997
+      },
+      {
+        "generation": "6th Generation",
+        "start": 1998,
+        "end": 2002
+      },
+      {
+        "generation": "7th Generation",
+        "start": 2003,
+        "end": 2007
+      },
+      {
+        "generation": "8th Generation",
+        "start": 2008,
+        "end": 2012
+      },
+      {
+        "generation": "9th Generation",
+        "start": 2013,
+        "end": 2017
+      },
+      {
+        "generation": "10th Generation",
+        "start": 2018,
+        "end": 2022
+      },
+      {
+        "generation": "11th Generation",
+        "start": 2023,
+        "end": null
+      }
+    ],
     "description": "About Honda Accord: Honda Accord 8th Generation Starts from 2007 to 2012. It was manufactured in Japan, Europe and china as sedan and station wagon. It was sold as different names like Acura TSX in north america, Mexico and Canada, Spirior in China as sedan, and Accord Euro in New Zealand and Australia. Honda Inspire in North America. It offers engine and transmission options. Its engines are available with many options ranging from 2.0 inline, 2.4 litre inline 4 cylinder and 3.5 litre V6 engine i-VTEC petrol engines and also 2.2 litre i-DTEC diesel engine. All the engine has manual transmission except the engines with petrol comes with Automatic transmission. The key feature in this generation are Muti functional steering wheel, Alloy wheels, rear and front fog lights, headlights, power windows front and rear, passenger and driver airbag, power steering, Anti lock braking system ABS, front bumper, rear bumper, grille, air conditioner and Power Adjustable Exterior Rear View Mirror. Honda accord 8th generation interior comes with tachometer, electronic multi tripmeter, leather seats, fabric upholstery, digital clock, keyless entry, six speaker stereo with auxilliary input and leather steering wheel. Honda accord 2010 comes with 3 major trims LX, EX, and EX V-6. 2011 comes with . 2012 comes with EX, EX-L, LX, LX-S and SE. "
   },
   {
     "id": 848,
-    "year": [
-      1990,
-      1991,
-      1992,
-      1993,
-      1994,
-      1995,
-      1996,
-      1997,
-      1998,
-      1999,
-      2000,
-      2001,
-      2002,
-      2003,
-      2004,
-      2005,
-      2006,
-      2007,
-      2008,
-      2009,
-      2010,
-      2011,
-      2012,
-      2014,
-      2015
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "Civic",
-    "seo": true
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "4th Generation",
+        "start": 1988,
+        "end": 1991
+      },
+      {
+        "generation": "5th Generation",
+        "start": 1992,
+        "end": 1995
+      },
+      {
+        "generation": "6th Generation",
+        "start": 1996,
+        "end": 2000
+      },
+      {
+        "generation": "7th Generation",
+        "start": 2001,
+        "end": 2005
+      },
+      {
+        "generation": "8th Generation",
+        "start": 2006,
+        "end": 2011
+      },
+      {
+        "generation": "9th Generation",
+        "start": 2012,
+        "end": 2015
+      },
+      {
+        "generation": "10th Generation",
+        "start": 2016,
+        "end": 2021
+      },
+      {
+        "generation": "11th Generation",
+        "start": 2022,
+        "end": 2027
+      }
+    ]
   },
   {
     "id": 851,
@@ -6461,21 +6485,32 @@
   },
   {
     "id": 1710,
-    "year": [
-      1994,
-      1995,
-      1996,
-      1997,
-      1998,
-      1999,
-      2000,
-      2001,
-      2002
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "Passport",
-    "seo": false
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 1994,
+        "end": 1997
+      },
+      {
+        "generation": "2nd Generation",
+        "start": 1998,
+        "end": 2002
+      },
+      {
+        "generation": "3rd Generation",
+        "start": 2019,
+        "end": 2025
+      },
+      {
+        "generation": "4th Generation",
+        "start": 2026,
+        "end": null
+      }
+    ]
   },
   {
     "id": 1575,
@@ -7011,38 +7046,37 @@
   },
   {
     "id": 1997,
-    "year": [
-      1995,
-      1996,
-      1997,
-      1998,
-      1999,
-      2000,
-      2001,
-      2002,
-      2003,
-      2004,
-      2005,
-      2006,
-      2007,
-      2008,
-      2009,
-      2010,
-      2011,
-      2012,
-      2014,
-      2015,
-      2016,
-      2017,
-      2018,
-      2019,
-      2020,
-      2021
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "Odyssey",
-    "seo": false
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 1995,
+        "end": 1998
+      },
+      {
+        "generation": "2nd Generation",
+        "start": 1999,
+        "end": 2004
+      },
+      {
+        "generation": "3rd Generation",
+        "start": 2005,
+        "end": 2010
+      },
+      {
+        "generation": "4th Generation",
+        "start": 2011,
+        "end": 2017
+      },
+      {
+        "generation": "5th Generation",
+        "start": 2018,
+        "end": null
+      }
+    ]
   },
   {
     "id": 2042,
@@ -7890,28 +7924,42 @@
   },
   {
     "id": 2383,
-    "year": [
-      1997,
-      1998,
-      1999,
-      2000,
-      2001,
-      2002,
-      2003,
-      2004,
-      2005,
-      2006,
-      2007,
-      2008,
-      2009,
-      2010,
-      2011,
-      2012
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "CR-V",
-    "seo": true
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 1997,
+        "end": 2001
+      },
+      {
+        "generation": "2nd Generation",
+        "start": 2002,
+        "end": 2006
+      },
+      {
+        "generation": "3rd Generation",
+        "start": 2007,
+        "end": 2011
+      },
+      {
+        "generation": "4th Generation",
+        "start": 2012,
+        "end": 2016
+      },
+      {
+        "generation": "5th Generation",
+        "start": 2017,
+        "end": 2022
+      },
+      {
+        "generation": "6th Generation",
+        "start": 2023,
+        "end": null
+      }
+    ]
   },
   {
     "id": 2386,
@@ -10168,23 +10216,32 @@
   },
   {
     "id": 3628,
-    "year": [
-      2002,
-      2003,
-      2004,
-      2005,
-      2006,
-      2007,
-      2008,
-      2009,
-      2010,
-      2011,
-      2012
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "Pilot",
-    "seo": true
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 2003,
+        "end": 2008
+      },
+      {
+        "generation": "2nd Generation",
+        "start": 2009,
+        "end": 2015
+      },
+      {
+        "generation": "3rd Generation",
+        "start": 2016,
+        "end": 2022
+      },
+      {
+        "generation": "4th Generation",
+        "start": 2023,
+        "end": 2026
+      }
+    ]
   },
   {
     "id": 3836,
@@ -12727,7 +12784,7 @@
     "make": "Honda",
     "img": "honda.webp",
     "model": "Ridgeline",
-    "seo": true
+    "seo": false
   },
   {
     "id": 5070,
@@ -13511,24 +13568,32 @@
   },
   {
     "id": 5360,
-    "year": [
-      2007,
-      2008,
-      2009,
-      2010,
-      2011,
-      2012,
-      2015,
-      2016,
-      2017,
-      2018,
-      2019,
-      2020
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "Fit",
-    "seo": true
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 2001,
+        "end": 2008
+      },
+      {
+        "generation": "2nd Generation",
+        "start": 2009,
+        "end": 2014
+      },
+      {
+        "generation": "3rd Generation",
+        "start": 2015,
+        "end": 2020
+      },
+      {
+        "generation": "4th Generation",
+        "start": 2020,
+        "end": null
+      }
+    ]
   },
   {
     "id": 5334,
@@ -15562,13 +15627,17 @@
   },
   {
     "id": 6953,
-    "year": [
-      2012
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "Crosstour",
-    "seo": true
+    "img": "honda.webp",
+    "seo": false,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 2010,
+        "end": 2015
+      }
+    ]
   },
   {
     "id": 6952,
@@ -27004,13 +27073,27 @@
   },
   {
     "id": 91011,
-    "year": [
-      2016
-    ],
     "make": "Honda",
-    "img": "honda.webp",
     "model": "HR-V",
-    "seo": true
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 1999,
+        "end": 2006
+      },
+      {
+        "generation": "2nd Generation",
+        "start": 2016,
+        "end": 2022
+      },
+      {
+        "generation": "3rd Generation",
+        "start": 2023,
+        "end": null
+      }
+    ]
   },
   {
     "id": 9101,
@@ -44494,5 +44577,59 @@
     "img": "mercedesbenz.webp",
     "model": "S450 Maybach 4-matic",
     "seo": false
+  },
+  {
+    "id": 14441,
+    "year": [
+      1990
+    ],
+    "make": "Lexus",
+    "img": "lexus.webp",
+    "model": "ES 250",
+    "seo": true
+  },
+  {
+    "id": 14442,
+    "make": "Honda",
+    "model": "City",
+    "img": "honda.webp",
+    "seo": true,
+    "generations": [
+      {
+        "generation": "1st Generation",
+        "start": 1981,
+        "end": 1986
+      },
+      {
+        "generation": "2nd Generation",
+        "start": 1986,
+        "end": 1994
+      },
+      {
+        "generation": "3rd Generation",
+        "start": 1996,
+        "end": 2002
+      },
+      {
+        "generation": "4th Generation",
+        "start": 2002,
+        "end": 2008
+      },
+      {
+        "generation": "5th Generation",
+        "start": 2008,
+        "end": 2014
+      },
+      {
+        "generation": "6th Generation",
+        "start": 2014,
+        "end": 2019
+      },
+      {
+        "generation": "7th Generation",
+        "start": 2019,
+        "end": null
+      }
+    ]
   }
 ]

@@ -9,7 +9,7 @@ import SearchBar from "../../../../../../catalogs/SearchBar";
 export const revalidate = 86400;
 export const runtime = "nodejs";
 export const fetchCache = "force-cache";
-export const dynamicParams = false;
+export const dynamicParams = true;
 
 const roboto = Roboto({
     subsets: ["latin"],
@@ -56,9 +56,7 @@ const norm = (s) => (s || "").toString().trim().toLowerCase();
 const imgPath = (img) => (/^https?:/.test(img) ? img : `/${img.replace(/^\//, "")}`);
 const imgAbs = (img) => (/^https?:/.test(img) ? img : `${SITE}/${img.replace(/^\//, "")}`);
 
-// Expands a list of year values into one sorted, de-duplicated string:
-// ["2008-2011"] -> "2008, 2009, 2010, 2011"
-// ["2005, 2008-2010", "2009"] -> "2005, 2008, 2009, 2010"
+
 function expandYears(values) {
     const set = new Set();
 
@@ -439,7 +437,7 @@ export default function ProductPage({ params, searchParams }) {
                     </div>
 
                     <h1 className={`text-2xl font-bold leading-tight text-gray-900 sm:text-3xl ${poppins.className}`}>
-                        {decodedMake} {decodedModel} {partname} ({years}) {oemType} No - {partnumber}
+                        {`${decodedMake} ${decodedModel} ${partname} (${years}) ${oemType} No - ${partnumber}`}
                     </h1>
 
                     <p className="text-sm text-gray-500">

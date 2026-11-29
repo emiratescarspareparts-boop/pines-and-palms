@@ -10,7 +10,7 @@ export const viewport = {
 };
 
 export const metadata = {
-  title: 'Quick Car Auto Spare Part Online in UAE | Emirates-car.com',
+  title: 'UAE Auto Parts Sourcing – Genuine, Aftermarket & Salvage Parts',
   description:
     'Buy Online and Get delivered Used, New, Genuine / Original / OEM, Aftermarket auto spare parts Online in UAE Body parts, Interior and exterior parts, suspension parts, headlight, fog lights and other lighting parts, performance parts and more',
   openGraph: {
@@ -39,7 +39,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Quick Car Auto Spare Part Online in UAE | Emirates-car.com',
+    title: 'UAE Auto Parts Sourcing – Genuine, Aftermarket & Salvage Parts',
     url: 'https://www.emirates-car.com/search-by-part-name',
     description:
       'Buy Online and Get delivered Used, New, Genuine / Original / OEM, Aftermarket auto spare parts Online in UAE Body parts, Interior and exterior parts, suspension parts, headlight, fog lights and other lighting parts, performance parts and more',

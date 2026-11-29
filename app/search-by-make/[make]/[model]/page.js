@@ -286,6 +286,7 @@ export default function Model({ params, searchParams = {} }) {
 
   const imageMake = getCarField(make, model, "img");
   const description = getCarField(make, model, "description");
+  const generations = getCarField(make, model, "generations") || [];
   const models = getModels(make);
   const hasSEO = carRows.some((car) => car.seo === true);
 
@@ -345,7 +346,7 @@ export default function Model({ params, searchParams = {} }) {
           <li aria-hidden="true">/</li>
           <li><Link href={makeUrl} className="hover:text-blue-600 hover:underline">{make}</Link></li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-medium text-gray-900">{model}</li>
+          <li aria-current="page" className="font-medium text-gray-900 hover:text-blue-600 hover:underline"><Link href={`/search-by-make/${make}/${model}`}>{model}</Link> </li>
         </ol>
       </nav>
 
@@ -406,17 +407,6 @@ export default function Model({ params, searchParams = {} }) {
         <FormMakeModelRender formsData={CarData} mke={make} modl={model} page={`/${make}/${model}`} />
       </div>
 
-      {/* Products */}
-      <section id="parts" className="mt-12 scroll-mt-20">
-        {makeModelFiltered.length > 0 && (
-          <Product make={make} model={model} products={filtered} allProducts={makeModelFiltered} />
-        )}
-      </section>
-
-      <PartsTypesSection
-        make={make}
-        model={model}
-      />
 
       {/* Shop by category */}
       <section className="mt-14">
@@ -442,7 +432,7 @@ export default function Model({ params, searchParams = {} }) {
                   <span className="flex h-24 w-24 items-center justify-center">
                     <Image
                       src={post.img || "/img/parts/car-spare-parts.png"}
-                      alt={`${make} ${model} ${post.parts}`}
+                      alt={``}
                       width={96}
                       height={96}
                       className="max-h-full max-w-full object-contain"
@@ -457,6 +447,92 @@ export default function Model({ params, searchParams = {} }) {
           })}
         </ul>
       </section>
+
+
+      {/* Products */}
+      <section id="parts" className="mt-12 scroll-mt-20">
+        {makeModelFiltered.length > 0 && (
+          <Product make={make} model={model} products={filtered} allProducts={makeModelFiltered} />
+        )}
+      </section>
+
+      {/* Genuine vs aftermarket */}
+      <section className="mx-auto mt-14 max-w-4xl" aria-labelledby="oemvsaftermarket">
+        <h2 id="oemvsaftermarket" className={`${sectionTitle} text-center`}>
+          Genuine {make} {model} parts vs aftermarket {make} {model} parts
+        </h2>
+        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-2 xxl:grid-cols-2 lg:grid-cols-2">
+          <div className="rounded-2xl border bg-white p-6">
+            <h3 className="font-semibold text-gray-900">Why aftermarket parts can be better</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
+              <li>More affordable than genuine parts.</li>
+              <li>Some aftermarket parts match genuine parts in quality.</li>
+              <li>Readily available because they are manufactured to be equivalent to genuine parts.</li>
+              <li>Can come from several manufacturers, while genuine parts usually come from one.</li>
+            </ul>
+          </div>
+          <div className="rounded-2xl border bg-white p-6">
+            <h3 className="font-semibold text-gray-900">Why genuine parts can be better</h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
+              <li>Aftermarket parts are not standardized because they are manufactured as duplicates of genuine parts.</li>
+              <li>Genuine parts are generally higher in quality.</li>
+              <li>Genuine parts carry a warranty, unlike most aftermarket parts.</li>
+            </ul>
+          </div>
+        </div>
+        <p className="mt-6 text-center text-gray-700">
+          Weigh the pros and cons and decide which kind of part you need. We can supply both.
+        </p>
+      </section>
+
+      <PartsTypesSection
+        make={make}
+        model={model}
+      />
+
+      <TenEntries make={make} model={model} />
+
+      {/* Generations we deal in */}
+      {generations.length > 0 && (
+        <section className="mt-14" aria-labelledby="generations-heading">
+          <h2 id="generations-heading" className={sectionTitle}>
+            <span className="text-blue-600">{make} {model}</span> Generations we deal in
+          </h2>
+          <p className="mt-3 max-w-3xl text-gray-700">
+            We supply genuine, OEM, used and aftermarket {make} {model} parts in UAE for every
+            generation and model year listed below. Select your year to get a quick quote.
+          </p>
+
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            {generations.map((gen) => {
+              const end = gen.end ?? new Date().getFullYear();
+              const years = Array.from({ length: end - gen.start + 1 }, (_, i) => gen.start + i);
+              const range = gen.end ? `${gen.start}–${gen.end}` : `${gen.start}–Present`;
+
+              return (
+                <div key={gen.generation} className="rounded-2xl border bg-white p-5">
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {gen.generation} {make} {model}{" "}
+                    <span className="text-blue-600">({range})</span>
+                  </h3>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {years.map((year) => (
+                      <li key={year}>
+                        <a
+                          href="#myForm"
+                          className="block rounded-full border bg-gray-50 px-4 py-1.5 text-sm font-medium text-gray-800 transition hover:border-blue-600 hover:text-blue-600"
+                        >
+                          {`${year} ${make} ${model} parts UAE`}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Why us */}
       <section className="mx-auto mt-14 max-w-4xl space-y-4 text-gray-700">
@@ -515,12 +591,12 @@ export default function Model({ params, searchParams = {} }) {
       {/* Other models */}
       <section className="mt-14 rounded-3xl bg-gray-50 p-6 sm:p-10">
         <h2 className={sectionTitle}>
-          Search <span className="text-blue-600">{make} {model}</span> spare parts by model
+          Search Spare parts for Other <span className="text-blue-600">{make}</span> Models
         </h2>
         <div className="mt-4">
           <SearchModel make={make} car={models} />
         </div>
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xxl:grid-cols-4 xl:grid-cols-4">
+        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xxl:grid-cols-4 xl:grid-cols-4">
           {models.map((post) => (
             <li key={`${post.make}-${post.model}`}>
               <Link
@@ -534,8 +610,6 @@ export default function Model({ params, searchParams = {} }) {
           ))}
         </ul>
       </section>
-
-      <TenEntries />
 
       {/* Parts directory */}
       {/* Parts directory */}
@@ -578,35 +652,6 @@ export default function Model({ params, searchParams = {} }) {
 
       <section className="mt-10 text-center text-xl font-bold text-red-600 underline">
         <HondaOfferButton />
-      </section>
-
-      {/* Genuine vs aftermarket */}
-      <section className="mx-auto mt-14 max-w-4xl" aria-labelledby="oemvsaftermarket">
-        <h2 id="oemvsaftermarket" className={`${sectionTitle} text-center`}>
-          Genuine {make} {model} parts vs aftermarket {make} {model} parts
-        </h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-2 xxl:grid-cols-2 lg:grid-cols-2">
-          <div className="rounded-2xl border bg-white p-6">
-            <h3 className="font-semibold text-gray-900">Why aftermarket parts can be better</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
-              <li>More affordable than genuine parts.</li>
-              <li>Some aftermarket parts match genuine parts in quality.</li>
-              <li>Readily available because they are manufactured to be equivalent to genuine parts.</li>
-              <li>Can come from several manufacturers, while genuine parts usually come from one.</li>
-            </ul>
-          </div>
-          <div className="rounded-2xl border bg-white p-6">
-            <h3 className="font-semibold text-gray-900">Why genuine parts can be better</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-gray-700">
-              <li>Aftermarket parts are not standardized because they are manufactured as duplicates of genuine parts.</li>
-              <li>Genuine parts are generally higher in quality.</li>
-              <li>Genuine parts carry a warranty, unlike most aftermarket parts.</li>
-            </ul>
-          </div>
-        </div>
-        <p className="mt-6 text-center text-gray-700">
-          Weigh the pros and cons and decide which kind of part you need. We can supply both.
-        </p>
       </section>
 
       {/* Availability */}

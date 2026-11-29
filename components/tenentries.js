@@ -7,7 +7,7 @@ const fetcher = async url => {
   return res.json();
 };
 
-export default function TenEntries({ make = null, model = null }) {
+export default function TenEntries({ make, model }) {
   const buildUrl = () => {
     const params = new URLSearchParams();
     if (make) params.append('make', make);

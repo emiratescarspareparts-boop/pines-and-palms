@@ -102,12 +102,13 @@ export default function ProductTabs({ product, slug }) {
                         </thead>
                         <tbody>
                             {product?.compatibility?.map((comp, index) => {
-                                const compatMake = encodeURIComponent(comp.make);
-                                const compatModel = encodeURIComponent(comp.model);
                                 const partSlug = `${product.partname}-${comp.make}-${comp.model}-${comp.years}-${product.partnumber}-${product.id}`;
-                                const href = `https://www.emirates-car.com/search-by-make/${compatMake}/${compatModel}/${encodeURIComponent(
+                                const href = `/search-by-make/${encodeURIComponent(comp.make)}/${encodeURIComponent(comp.model)}/${encodeURIComponent(
                                     product.category
                                 )}/${encodeURIComponent(product.subcategory)}/${encodeURIComponent(partSlug)}`;
+
+                                const label = `${comp.years} ${comp.make} ${comp.model} ${comp.engine} ${product.partname}`;
+                                const labelId = `compat-label-${product.id}-${index}`;
 
                                 return (
                                     <tr key={index}>
@@ -116,8 +117,14 @@ export default function ProductTabs({ product, slug }) {
                                         <td className={td}>{comp.years}</td>
                                         <td className={td}>{comp.engine}</td>
                                         <td className={td}>
-                                            <Link className="text-blue-700 hover:underline" href={href} target="_blank">
-                                                {comp.make} {comp.model} {comp.years} {comp.engine}
+                                            <Link
+                                                className="text-blue-700 hover:underline"
+                                                href={href}
+                                                title={label}
+                                                aria-label={label}
+                                                aria-labelledby={labelId}
+                                            >
+                                                <span id={labelId}>{label}</span>
                                             </Link>
                                         </td>
                                     </tr>

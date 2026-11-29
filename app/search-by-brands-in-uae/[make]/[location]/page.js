@@ -8,17 +8,32 @@ import Link from 'next/link';
 import HondaOfferButton from '../../../../components/HondaOfferButton';
 import PartsAccordion from '../../../../components/Parts-Accordion';
 import { notFound, redirect } from 'next/navigation';
-import products from "../../../../public/products.json"
+import products from '../../../../public/products.json';
 import { Fira_Sans, Playfair_Display } from 'next/font/google';
-import CarData from "../../../../public/lib/car-data.json"
-import baseCityData from "../../../../public/lib/basecity.json"
-import PartsData from "../../../../public/lib/parts.json"
+import CarData from '../../../../public/lib/car-data.json';
+import baseCityData from '../../../../public/lib/basecity.json';
+import PartsData from '../../../../public/lib/parts.json';
 import Product from './Product';
 import FormRender from '../../../../components/FormRender';
 import PartsTypesSection from '../../../../components/PartsTypeSection';
+
 export const revalidate = 1814400;
-export const dynamic = 'force-static'
+export const dynamic = 'force-static';
 export const dynamicParams = 'force-dynamic';
+
+function decodeFully(value = '') {
+  let current = String(value ?? '');
+  for (let i = 0; i < 6; i++) {
+    try {
+      const next = decodeURIComponent(current);
+      if (next === current) break;
+      current = next;
+    } catch {
+      break;
+    }
+  }
+  return current;
+}
 
 const carDataByMakeModel = {};
 const carDataByMake = {};
@@ -66,8 +81,7 @@ const imagePaths = {
   SteeringWheel: `${IMAGE_BASE_PATH}/Steering_Wheel.webp`,
   Wheel: `${IMAGE_BASE_PATH}/Wheel.webp`,
   MudFlap: `${IMAGE_BASE_PATH}/Mud_Flap.webp`,
-}
-
+};
 
 function getMake() {
   const uniqueMakes = {};
@@ -109,32 +123,19 @@ const excludedMakes = [
 const excludedMakesSet = new Set(excludedMakes);
 
 export function generateStaticParams() {
-
-  const excludedMakes = [
-    'Buick', 'Eagle', 'Lotus', 'Plymouth', 'Pontiac', 'Saab', 'Subaru',
-    'Alpha Romeo', 'Geo', 'Oldsmobile', 'Isuzu', 'Saturn', 'Corbin', 'Holden',
-    'Spyker', 'Spyker Cars', 'Aston Martin', 'Panoz', 'Foose', 'Morgan', 'Aptera',
-    'Smart', 'SRT', 'Roush Performance', 'Pagani', 'Mobility Ventures LLC',
-    'RUF Automobile', 'Koenigsegg', 'Karma', 'Polestar', 'STI', 'Kandi', 'Abarth',
-    'Dorcen', 'Foton', 'W Motors', 'Opel', 'Skoda', 'Hillman', 'Austin', 'Fillmore',
-    'Maybach', 'Merkur', 'Rambler', 'Shelby', 'Studebaker', 'Great Wall GWM', 'Zeekr', 'ZNA', 'GAC', 'Gs7', 'Hongqi',
-    'W Motor', 'JAC', 'Jaecoo', 'Jetour', 'TANK', 'Soueast', 'Zarooq Motors', 'Changan', 'Maxus', 'Haval', 'Zotye', 'Sandstorm',
-    'Chery', 'Geely', 'BAIC', 'Bestune'
-  ];
-
   try {
-    const filtered = CarData.filter(car => !excludedMakes.includes(car.make));
+    const filtered = CarData.filter((car) => !excludedMakesSet.has(car.make));
 
     const uniqueMakes = Array.from(
-      new Set(filtered.map(car => car.make))
+      new Set(filtered.map((car) => decodeFully(car.make)))
     );
 
     const paths = [];
-    uniqueMakes.forEach(make => {
-      baseCityData.forEach(location => {
+    uniqueMakes.forEach((make) => {
+      baseCityData.forEach((location) => {
         paths.push({
           make,
-          location: location.city,
+          location: decodeFully(location.city),
         });
       });
     });
@@ -146,134 +147,131 @@ export function generateStaticParams() {
   }
 }
 
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const { make, location } = resolvedParams;
 
-export function generateMetadata({ params }) {
-  const { make, location } = params;
-  const decodedLocation = decodeURIComponent(location);
-  const decodedMake = decodeURIComponent(make);
+  const decodedLocation = decodeFully(location);
+  const decodedMake = decodeFully(make);
 
   const canonicalUrl = `https://www.emirates-car.com/search-by-brands-in-uae/${encodeURIComponent(decodedMake)}/${encodeURIComponent(decodedLocation)}`;
 
   const faqSchema = {
-    "@context": "https://schema.org",
-    "@graph": [
+    '@context': 'https://schema.org',
+    '@graph': [
       {
-        "@type": "FAQPage",
-        "mainEntity": [
+        '@type': 'FAQPage',
+        mainEntity: [
           {
-            "@type": "Question",
-            "name": `Do you sell genuine ${decodedMake} spare parts in ${decodedLocation}?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `Yes, we supply genuine OEM ${decodedMake} parts, as well as used and aftermarket options to suit your budget.`
-            }
-          },
-          {
-            "@type": "Question",
-            "name": `Can I buy used or aftermarket ${decodedMake} parts to save costs?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `Yes, we offer used and aftermarket ${decodedMake} spare parts that are tested for quality and performance.`
-            }
-          },
-          {
-            "@type": "Question",
-            "name": `Do you deliver ${decodedMake} parts across ${decodedLocation}?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `Yes, we deliver ${decodedMake} spare parts to Dubai, Abu Dhabi, Sharjah, Ajman, and other Emirates. International shipping is also available.`
-            }
-          },
-          {
-            "@type": "Question",
-            "name": `How do I know if a part fits my ${decodedMake} in ${decodedLocation}?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `You can share your car's VIN or model details with us, and we will confirm compatibility before shipping.`
-            }
-          },
-          {
-            "@type": "Question",
-            "name": `Do your ${decodedMake} spare parts in ${decodedLocation} come with warranty?`,
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": `Yes, all new and OEM ${decodedMake} spare parts come with a standard warranty. Used parts are tested but carry limited warranty.`
-            }
-          }
-        ]
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          {
-            "@type": "ListItem",
-            "position": 1,
-            "name": "Home",
-            "item": "https://www.emirates-car.com/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 2,
-            "name": "Brands in UAE",
-            "item": "https://www.emirates-car.com/search-by-brands-in-uae/"
-          },
-          {
-            "@type": "ListItem",
-            "position": 3,
-            "name": `${decodedMake} Spare Parts`,
-            "item": `https://www.emirates-car.com/search-by-brands-in-uae/${encodeURIComponent(decodedMake)}`
-          },
-          {
-            "@type": "ListItem",
-            "position": 4,
-            "name": `${decodedMake} Parts in ${decodedLocation}`,
-            "item": canonicalUrl
-          }
-        ]
-      },
-      {
-        "@type": "LocalBusiness",
-        "name": `${decodedMake} Spare Parts ${decodedLocation}`,
-        "description": `Leading supplier of ${decodedMake} spare parts in ${decodedLocation}, UAE`,
-        "url": canonicalUrl,
-        "telephone": "+971-YOUR-NUMBER", // ✅ add your real number
-        "areaServed": {
-          "@type": "City",
-          "name": decodedLocation
-        },
-        "priceRange": "$$",
-
-        // ✅ FIX: Add aggregateRating to satisfy Google's rich result requirement
-        "aggregateRating": {
-          "@type": "AggregateRating",
-          "ratingValue": "4.9",
-          "ratingCount": "134",
-          "bestRating": "5",
-          "worstRating": "1"
-        },
-
-        // ✅ Add offers to describe what the business sells
-        "makesOffer": {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Product",
-            "name": `${decodedMake} Spare Parts`,
-            "description": `Genuine, OEM, used and aftermarket ${decodedMake} spare parts available in ${decodedLocation}, UAE`,
-            "brand": {
-              "@type": "Brand",
-              "name": decodedMake
+            '@type': 'Question',
+            name: `Do you sell genuine ${decodedMake} spare parts in ${decodedLocation}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes, we supply genuine OEM ${decodedMake} parts, as well as used and aftermarket options to suit your budget.`,
             },
-            "category": "Auto Parts"
           },
-          "areaServed": {
-            "@type": "City",
-            "name": decodedLocation
+          {
+            '@type': 'Question',
+            name: `Can I buy used or aftermarket ${decodedMake} parts to save costs?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes, we offer used and aftermarket ${decodedMake} spare parts that are tested for quality and performance.`,
+            },
           },
-          "availability": "https://schema.org/InStock",
-          "priceCurrency": "AED"
-        }
+          {
+            '@type': 'Question',
+            name: `Do you deliver ${decodedMake} parts across ${decodedLocation}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes, we deliver ${decodedMake} spare parts to Dubai, Abu Dhabi, Sharjah, Ajman, and other Emirates. International shipping is also available.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `How do I know if a part fits my ${decodedMake} in ${decodedLocation}?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `You can share your car's VIN or model details with us, and we will confirm compatibility before shipping.`,
+            },
+          },
+          {
+            '@type': 'Question',
+            name: `Do your ${decodedMake} spare parts in ${decodedLocation} come with warranty?`,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: `Yes, all new and OEM ${decodedMake} spare parts come with a standard warranty. Used parts are tested but carry limited warranty.`,
+            },
+          },
+        ],
       },
-    ]
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'Home',
+            item: 'https://www.emirates-car.com/',
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'Brands in UAE',
+            item: 'https://www.emirates-car.com/search-by-brands-in-uae/',
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: `${decodedMake} Spare Parts`,
+            item: `https://www.emirates-car.com/search-by-brands-in-uae/${encodeURIComponent(decodedMake)}`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 4,
+            name: `${decodedMake} Parts in ${decodedLocation}`,
+            item: canonicalUrl,
+          },
+        ],
+      },
+      {
+        '@type': 'LocalBusiness',
+        name: `${decodedMake} Spare Parts ${decodedLocation}`,
+        description: `Leading supplier of ${decodedMake} spare parts in ${decodedLocation}, UAE`,
+        url: canonicalUrl,
+        telephone: '+971-YOUR-NUMBER',
+        areaServed: {
+          '@type': 'City',
+          name: decodedLocation,
+        },
+        priceRange: '$$',
+        aggregateRating: {
+          '@type': 'AggregateRating',
+          ratingValue: '4.9',
+          ratingCount: '134',
+          bestRating: '5',
+          worstRating: '1',
+        },
+        makesOffer: {
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Product',
+            name: `${decodedMake} Spare Parts`,
+            description: `Genuine, OEM, used and aftermarket ${decodedMake} spare parts available in ${decodedLocation}, UAE`,
+            brand: {
+              '@type': 'Brand',
+              name: decodedMake,
+            },
+            category: 'Auto Parts',
+          },
+          areaServed: {
+            '@type': 'City',
+            name: decodedLocation,
+          },
+          availability: 'https://schema.org/InStock',
+          priceCurrency: 'AED',
+        },
+      },
+    ],
   };
 
   return {
@@ -340,14 +338,13 @@ export function generateMetadata({ params }) {
       },
     },
     other: {
-      "script:ld+json": JSON.stringify(faqSchema),
+      'script:ld+json': JSON.stringify(faqSchema),
     },
   };
 }
 
-
 function getModel(make) {
-  const makeLower = make.toLowerCase();
+  const makeLower = decodeFully(make).toLowerCase();
   const cars = carDataByMake[makeLower];
 
   if (!cars || cars.length === 0) return [];
@@ -363,27 +360,38 @@ function getModel(make) {
   return Object.values(uniqueModels);
 }
 
+export default async function Cities({ params, searchParams }) {
+  const resolvedParams = await params;
+  const resolvedSearchParams = (await searchParams) || {};
 
-export default function Cities({ params, searchParams }) {
-  const { make, location } = params;
+  const { make: rawMake, location: rawLocation } = resolvedParams;
+  const make = decodeFully(rawMake);
+  const location = decodeFully(rawLocation);
+
+  const encodedMake = encodeURIComponent(make);
+  const encodedLocation = encodeURIComponent(location);
+
+  if (excludedMakesSet.has(make)) {
+    redirect('/get-in-touch');
+  }
+
   const carmodel = getModel(make);
   const partspost = PartsData;
   const posts = getMake();
   const modelsform = CarData;
 
   const {
-    "filter_car_parts[]": categories = [],
-    "engine[]": engines = [],
-    "compatibility[]": compats = [],
-    search = ""
-  } = searchParams;
+    'filter_car_parts[]': categories = [],
+    'engine[]': engines = [],
+    'compatibility[]': compats = [],
+    search = '',
+  } = resolvedSearchParams;
 
-  // Normalize filters
   const selectedCategories = Array.isArray(categories) ? categories : [categories].filter(Boolean);
   const selectedEngines = Array.isArray(engines) ? engines : [engines].filter(Boolean);
   const selectedCompats = Array.isArray(compats) ? compats : [compats].filter(Boolean);
 
-  const query = search?.toLowerCase() || "";
+  const query = String(search || '').toLowerCase();
 
   const categoriesSet = new Set(selectedCategories);
   const enginesSet = new Set(selectedEngines);
@@ -391,10 +399,7 @@ export default function Cities({ params, searchParams }) {
 
   const makeLower = make.toLowerCase();
 
-
-  // ------------------------------------
-  // 1️⃣ Filter products by MAKE only
-  // ------------------------------------
+  // 1. Filter products by MAKE only
   const makeFiltered = [];
 
   for (let i = 0; i < products.length; i++) {
@@ -412,21 +417,16 @@ export default function Cities({ params, searchParams }) {
     }
   }
 
-
-  // ------------------------------------
-  // 2️⃣ Apply remaining filters
-  // ------------------------------------
+  // 2. Apply remaining filters
   const filtered = [];
 
   for (let i = 0; i < makeFiltered.length; i++) {
     const product = makeFiltered[i];
 
-    // Category filter
     if (categoriesSet.size > 0 && !categoriesSet.has(product.category)) {
       continue;
     }
 
-    // Search filter
     if (query) {
       let matches = false;
 
@@ -446,7 +446,7 @@ export default function Cities({ params, searchParams }) {
       if (!matches && product.compatibility) {
         for (let j = 0; j < product.compatibility.length; j++) {
           const c = product.compatibility[j];
-          const searchStr = `${c.make} ${c.model ?? ""} ${c.years ?? ""}`.toLowerCase();
+          const searchStr = `${c.make} ${c.model ?? ''} ${c.years ?? ''}`.toLowerCase();
 
           if (searchStr.includes(query)) {
             matches = true;
@@ -458,7 +458,6 @@ export default function Cities({ params, searchParams }) {
       if (!matches) continue;
     }
 
-    // Engine filter
     if (enginesSet.size > 0) {
       let hasEngine = false;
 
@@ -474,14 +473,13 @@ export default function Cities({ params, searchParams }) {
       if (!hasEngine) continue;
     }
 
-    // Compatibility filter (make-level)
     if (compatsSet.size > 0) {
       let hasCompat = false;
 
       if (product.compatibility) {
         for (let j = 0; j < product.compatibility.length; j++) {
           const c = product.compatibility[j];
-          const compatStr = `${c.make} ${c.model ?? ""} ${c.years ? `(${c.years})` : ""}`;
+          const compatStr = `${c.make} ${c.model ?? ''} ${c.years ? `(${c.years})` : ''}`;
 
           if (compatsSet.has(compatStr)) {
             hasCompat = true;
@@ -496,17 +494,11 @@ export default function Cities({ params, searchParams }) {
     filtered.push(product);
   }
 
-
-  if (excludedMakesSet.has(make)) {
-    notFound();
-  }
-
   const data = carDataByMake[makeLower] || [];
 
   if (data.length === 0) {
     notFound();
   }
-
 
   const grouped = {};
 
@@ -520,169 +512,153 @@ export default function Cities({ params, searchParams }) {
     grouped[item.category].push(item.parts);
   }
 
-  const excludedMakes = [
-    'Buick', 'Eagle', 'Lotus', 'Plymouth', 'Pontiac', 'Saab', 'Subaru',
-    'Alpha Romeo', 'Geo', 'Oldsmobile', 'Isuzu', 'Saturn', 'Corbin', 'Holden',
-    'Spyker', 'Spyker Cars', 'Aston Martin', 'Panoz', 'Foose', 'Morgan', 'Aptera',
-    'Smart', 'SRT', 'Roush Performance', 'Pagani', 'Mobility Ventures LLC',
-    'RUF Automobile', 'Koenigsegg', 'Karma', 'Polestar', 'STI', 'Kandi', 'Abarth',
-    'Dorcen', 'Foton', 'W Motors', 'Opel', 'Skoda', 'Hillman', 'Austin', 'Fillmore',
-    'Maybach', 'Merkur', 'Rambler', 'Shelby', 'Studebaker', 'Great Wall GWM', 'Zeekr', 'ZNA', 'GAC', 'Gs7', 'Hongqi',
-    'W Motor', 'JAC', 'Jaecoo', 'Jetour', 'TANK', 'Soueast', 'Zarooq Motors', 'Changan', 'Maxus', 'Haval', 'Zotye', 'Sandstorm',
-    'Chery', 'Geely', 'BAIC', 'Bestune'
-  ];
-  const haksMakes = ['Honda', 'Audi', 'Porsche', 'Volvo', 'Mini', 'Mercedes-Benz', 'Renault', 'Peugeot', 'Jaguar', 'Ford', 'Hummer', 'Dodge', 'GMC', 'Jeep', 'Lincoln']
-  const isExcludedMake = excludedMakes.includes(make);
-  if (excludedMakes.includes(make)) {
-    redirect('/get-in-touch');
-  }
-
   const images = [
     {
       images: imagePaths.ABS,
-      name: `${make} ABS in ${decodeURIComponent(location)}`,
-      alt: `${make} anti lock braking system ${decodeURIComponent(location)}`,
+      name: `${make} ABS in ${location}`,
+      alt: `${make} anti lock braking system ${location}`,
       link: '/search-by-part-name/Anti-Lock%20Brake%20Control%20Module%20(ABS)',
     },
     {
       images: imagePaths.AirFilter,
-      name: `${make} Air Filter in ${decodeURIComponent(location)}`,
-      alt: `${make} air filter ${decodeURIComponent(location)}`,
+      name: `${make} Air Filter in ${location}`,
+      alt: `${make} air filter ${location}`,
       link: '/get-in-touch',
     },
     {
       images: imagePaths.AirSuspension,
-      name: `${make} Air Suspension in ${decodeURIComponent(location)}`,
-      alt: `${make} Air suspension ${decodeURIComponent(location)}`,
+      name: `${make} Air Suspension in ${location}`,
+      alt: `${make} Air suspension ${location}`,
       link: '/get-in-touch',
     },
     {
       images: imagePaths.AxleAssembly,
-      name: `${make} Axle in ${decodeURIComponent(location)}`,
-      alt: `${make} axle ${decodeURIComponent(location)}`,
+      name: `${make} Axle in ${location}`,
+      alt: `${make} axle ${location}`,
       link: '/search-by-part-name/Axle%20Assembly%20(Front,%204WD)',
     },
     {
       images: imagePaths.BrakePads,
-      name: `${make} Brake Pads in ${decodeURIComponent(location)}`,
-      alt: `${make} brake pads ${decodeURIComponent(location)}`,
+      name: `${make} Brake Pads in ${location}`,
+      alt: `${make} brake pads ${location}`,
       link: '/get-in-touch',
     },
     {
       images: imagePaths.CatalyticConverter,
-      name: `${make} Catalytic Convertor in ${decodeURIComponent(location)}`,
-      alt: `${make} catalytic convertor ${decodeURIComponent(location)}`,
+      name: `${make} Catalytic Convertor in ${location}`,
+      alt: `${make} catalytic convertor ${location}`,
       link: '/get-in-touch',
     },
     {
       images: imagePaths.CylinderHead,
-      name: `${make} Cylinder Head in ${decodeURIComponent(location)}`,
-      alt: `${make} cylinder ${decodeURIComponent(location)}`,
+      name: `${make} Cylinder Head in ${location}`,
+      alt: `${make} cylinder ${location}`,
       link: '/search-by-part-name/Cylinder%20Head)',
     },
     {
       images: imagePaths.Distributor,
-      name: `${make} Distributor in ${decodeURIComponent(location)}`,
-      alt: `${make} distributor ${decodeURIComponent(location)}`,
+      name: `${make} Distributor in ${location}`,
+      alt: `${make} distributor ${location}`,
       link: '/search-by-part-name/Distributor',
     },
     {
       images: imagePaths.Engine,
-      name: `${make} Engine in ${decodeURIComponent(location)}`,
-      alt: `${make} Engine ${decodeURIComponent(location)}`,
+      name: `${make} Engine in ${location}`,
+      alt: `${make} Engine ${location}`,
       link: '/search-by-part-name/Engine%20Assembly',
     },
     {
       images: imagePaths.ExhaustManifold,
-      name: `${make} Exhaust Manifold in ${decodeURIComponent(location)}`,
-      alt: `${make} exhaust system ${decodeURIComponent(location)}`,
+      name: `${make} Exhaust Manifold in ${location}`,
+      alt: `${make} exhaust system ${location}`,
       link: '/search-by-part-name/Exhaust%20Manifold',
     },
     {
       images: imagePaths.GearBox,
-      name: `${make} Gearbox / Transmission in ${decodeURIComponent(location)}`,
-      alt: `${make} gearbox ${decodeURIComponent(location)}`,
+      name: `${make} Gearbox / Transmission in ${location}`,
+      alt: `${make} gearbox ${location}`,
       link: '/search-by-part-name/Transmission%20Control%20Module',
     },
     {
       images: imagePaths.Grille,
-      name: `${make} grill in ${decodeURIComponent(location)}`,
-      alt: `${make} grill ${decodeURIComponent(location)}`,
+      name: `${make} grill in ${location}`,
+      alt: `${make} grill ${location}`,
       link: '/search-by-part-name/Grille',
     },
     {
       images: imagePaths.Headlight,
-      name: `${make} Headlight in ${decodeURIComponent(location)}`,
-      alt: `${make} headlight bulb ${decodeURIComponent(location)}`,
+      name: `${make} Headlight in ${location}`,
+      alt: `${make} headlight bulb ${location}`,
       link: '/search-by-part-name/Headlight%20Assembly',
     },
     {
       images: imagePaths.MasterCylinderKit,
-      name: `${make} Master Cylinder in ${decodeURIComponent(location)}`,
-      alt: `${make} master cylinder ${decodeURIComponent(location)}`,
+      name: `${make} Master Cylinder in ${location}`,
+      alt: `${make} master cylinder ${location}`,
       link: '/search-by-part-name/Master%20Cylinder%20(Clutch)',
     },
     {
       images: imagePaths.MudFlap,
-      name: `${make} Mud Flaps in ${decodeURIComponent(location)}`,
-      alt: `${make} mud flaps ${decodeURIComponent(location)}`,
+      name: `${make} Mud Flaps in ${location}`,
+      alt: `${make} mud flaps ${location}`,
       link: '/get-in-touch',
     },
     {
       images: imagePaths.Radiator,
-      name: `${make} Radiator in ${decodeURIComponent(location)}`,
-      alt: `${make} radiator ${decodeURIComponent(location)}`,
+      name: `${make} Radiator in ${location}`,
+      alt: `${make} radiator ${location}`,
       link: '/search-by-part-name/Radiator',
     },
     {
       images: imagePaths.RearBumper,
-      name: `${make} Rear Bumper in ${decodeURIComponent(location)}`,
-      alt: `${make} rear bumper ${decodeURIComponent(location)}`,
+      name: `${make} Rear Bumper in ${location}`,
+      alt: `${make} rear bumper ${location}`,
       link: '/search-by-part-name/Bumper%20Assembly%20(Rear)',
     },
     {
       images: imagePaths.ReverseLight,
-      name: `${make} Reverse Light in ${decodeURIComponent(location)}`,
-      alt: `${make} reverse light ${decodeURIComponent(location)}`,
+      name: `${make} Reverse Light in ${location}`,
+      alt: `${make} reverse light ${location}`,
       link: '/search-by-part-name/Reverse%20Light',
     },
     {
       images: imagePaths.Rim,
-      name: `${make} Rims in ${decodeURIComponent(location)}`,
-      alt: `${make} Rims for sale ${decodeURIComponent(location)}`,
+      name: `${make} Rims in ${location}`,
+      alt: `${make} Rims for sale ${location}`,
       link: '/search-by-part-name/Rim',
     },
     {
       images: imagePaths.SeatBelt,
-      name: `${make} Seat Belt in ${decodeURIComponent(location)}`,
-      alt: `${make} seat belt ${decodeURIComponent(location)}`,
+      name: `${make} Seat Belt in ${location}`,
+      alt: `${make} seat belt ${location}`,
       link: '/search-by-part-name/Seat%20Belt',
     },
     {
       images: imagePaths.ShockAbsorber,
-      name: `${make} Shock Absorber in ${decodeURIComponent(location)}`,
-      alt: `${make} shock absorber ${decodeURIComponent(location)}`,
+      name: `${make} Shock Absorber in ${location}`,
+      alt: `${make} shock absorber ${location}`,
       link: '/search-by-part-name/Shock%20Absorber',
     },
     {
       images: imagePaths.SideMirror,
-      name: `${make} Mirror in ${decodeURIComponent(location)}`,
-      alt: `${make} mirrors ${decodeURIComponent(location)}`,
+      name: `${make} Mirror in ${location}`,
+      alt: `${make} mirrors ${location}`,
       link: '/search-by-part-name/Mirror%20(Rear%20View)',
     },
     {
       images: imagePaths.SteeringWheel,
-      name: `${make} Steering Wheel in ${decodeURIComponent(location)}`,
-      alt: `${make} steering wheel ${decodeURIComponent(location)}`,
+      name: `${make} Steering Wheel in ${location}`,
+      alt: `${make} steering wheel ${location}`,
       link: '/search-by-part-name/Steering%20Wheel',
     },
     {
       images: imagePaths.Wheel,
-      name: `${make} wheels in ${decodeURIComponent(location)}`,
-      alt: `${make} wheels ${decodeURIComponent(location)}`,
+      name: `${make} wheels in ${location}`,
+      alt: `${make} wheels ${location}`,
       link: '/search-by-part-name/Wheel',
     },
   ];
+
   return (
     <main className="max-w-7xl pt-10 xs:pt-5 font-sans mx-auto">
       <div className="py-5 xxs:px-7 sm:px-7 s:py-6 lg:mx-6 md:mx-6 xs:mx-2 xxs:mx-2 max-w-7xl mx-auto">
@@ -693,17 +669,17 @@ export default function Cities({ params, searchParams }) {
                 <div className="lg:text-left">
                   <h1 className="mt-3 text-3xl lg:text-4xl sm:text-lg xs:text-xl xxs:text-xl md:text-xl font-head font-extrabold">
                     <span className="text-blue-600 xl:inline">
-
-                      {encodeURIComponent(make)}
-                    </span> Spare Parts in {decodeURIComponent(location)}, UAE&nbsp;| Used, New, Genuine & Aftermarket
+                      {make}
+                    </span>{' '}
+                    Spare Parts in {location}, UAE&nbsp;| Used, New, Genuine & Aftermarket
                   </h1>
-                  <p className="block xxl:text-xl sm:text-sm xs:text-base xxs:text-base md:text-lg lg:text-2xl font-medium font-poppins text-gray-800  lg:leading-tight pt-5">
-                    Get High Quality {encodeURIComponent(make)}&nbsp; parts for all models — fast delivery across {decodeURIComponent(location)}, UAE&nbsp;
+                  <p className="block xxl:text-xl sm:text-sm xs:text-base xxs:text-base md:text-lg lg:text-2xl font-medium font-poppins text-gray-800 lg:leading-tight pt-5">
+                    Get High Quality {make}&nbsp; parts for all models — fast delivery across {location}, UAE&nbsp;
                   </p>
                   <div className="mt-5 sm:mt-5 xxs:my-5 xs:my-5 lg:justify-start">
                     <div className="py-3 px-4 sm:py-0 sm:px-0 w-1/2 lg:w-full xs:w-full xxs:w-3/4 xs:mx-auto s:w-full sm:w-3/4 md:w-full md:mx-auto md:px-0 md:py-0 xs:py-0 xs:px-0 xxs:px-0 xxs:py-0 lg:px-0 lg:py-0 xl:px-0 xl:py-0 xxl:px-0 xxl:py-0 rounded-lg shadow-md sm:shadow-none">
                       <a
-                        href={'/search-by-brands-in-uae/' + make + '#myForm'}
+                        href={`/search-by-brands-in-uae/${encodedMake}#myForm`}
                         title="vehicle parts online"
                         className="flex items-center justify-center py-2 xs:py-2 xxs:py-1 sm:py-0 text-xl sm:text-base xl:text-xl border border-transparent font-medium rounded-sm text-white bg-blue-600 hover:bg-blue-700 md:py-2 md:text-md md:text-lg md:px-5 xs:text-sm xxs:text-sm xxs:my-2 lg:my-2 s:text-sm s:my-2 focus:filter brightness-125"
                       >
@@ -715,20 +691,28 @@ export default function Cities({ params, searchParams }) {
               </div>
             </div>
             <div className="xxs:hidden xs:hidden hero_section_blob s:hidden">
-              <Image src={Hero_img} alt={`${make} spare parts in ${decodeURIComponent(location)}`} priority />
+              <Image src={Hero_img} alt={`${make} spare parts in ${location}`} priority />
             </div>
           </div>
         </div>
       </div>
-      <div className='sm:max-w-xl lg:max-w-2xl md:max-w-xl xl:max-w-2xl xxl:max-w-2xl mx-auto xs:mx-3 xxs:mx-3 sm:mx-5'>
-        <FormRender formsData={modelsform} page={`/search-by-brands-in-uae/${make}/${location}`} />
+
+      <div className="sm:max-w-xl lg:max-w-2xl md:max-w-xl xl:max-w-2xl xxl:max-w-2xl mx-auto xs:mx-3 xxs:mx-3 sm:mx-5">
+        <FormRender
+          formsData={modelsform}
+          page={`/search-by-brands-in-uae/${encodedMake}/${encodedLocation}`}
+        />
       </div>
-      {makeFiltered.length > 0 ?
+
+      {makeFiltered.length > 0 ? (
         <Product
           make={make}
           products={filtered}
           allProducts={makeFiltered}
-        /> : <></>}
+        />
+      ) : (
+        <></>
+      )}
 
       <PartsTypesSection
         make={make}
@@ -739,31 +723,34 @@ export default function Cities({ params, searchParams }) {
         <div className="bg-bglight">
           <h3 className="text-black text-4xl my-10 text-center md:text-2xl lg:text-2xl font-bold xs:text-xl xxs:text-2xl pt-10">
             Search{' '}
-            <span className="text-blue-500">{encodeURIComponent(make)}</span>{' '}
+            <span className="text-blue-500">{make}</span>{' '}
             Spare parts in{' '}
             <span className="text-blue-500">
-              {decodeURIComponent(location)}
+              {location}
             </span>
           </h3>
           <SearchModel make={make} car={carmodel} />
           <div className="grid grid-cols-4 md:grid-cols-3 lg:grid-cols-4 mx-10 md:mx-4 sm:mx-3 xs:grid xs:grid-cols-2 sm:grid sm:grid-cols-5 xxs:grid xxs:grid-cols-5 s:grid s:grid-cols-3 gap-1 xs:mx-4 s:mx-4 xxs:mx-4 md:ml-11 my-10 pb-10 font-sans">
-            {carmodel.map((post, i) => (
-              <div key={i}>
-                <Link
-                  href="/search-by-make/[make]/[model]"
-                  as={'/search-by-make/' + post.make + '/' + post.model}
-                  title={post.make + " " + post.model + ' spare parts ' + location}
-                >
-                  <div className="border-blue-800 h-full  hover:border-blue-900 bg-white rounded-sm">
-                    <p className="text-center text-black text-sm font-medium hover:text-gray-800 p-2">
-                      <span className='text-blue-600'>{make} {post.model}</span> {' '}
-                      parts in{' '}
-                      <span className='text-blue-600'>{decodeURIComponent(location)}</span>
-                    </p>
-                  </div>
-                </Link>
-              </div>
-            ))}{' '}
+            {carmodel.map((post, i) => {
+              const cleanPostMake = decodeFully(post.make);
+              const cleanPostModel = decodeFully(post.model);
+              return (
+                <div key={i}>
+                  <Link
+                    href={`/search-by-make/${encodeURIComponent(cleanPostMake)}/${encodeURIComponent(cleanPostModel)}`}
+                    title={`${cleanPostMake} ${cleanPostModel} spare parts ${location}`}
+                  >
+                    <div className="border-blue-800 h-full hover:border-blue-900 bg-white rounded-sm">
+                      <p className="text-center text-black text-sm font-medium hover:text-gray-800 p-2">
+                        <span className="text-blue-600">{make} {cleanPostModel}</span>{' '}
+                        parts in{' '}
+                        <span className="text-blue-600">{location}</span>
+                      </p>
+                    </div>
+                  </Link>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -771,12 +758,13 @@ export default function Cities({ params, searchParams }) {
       <div className="text-center mt-2 text-red-400 text-sm xs:text-xs py-5">
         **Model not found above?
         <Link href="/get-in-touch">
-          <nobr className="text-blue-500 text-sm underline">
+          <span className="text-blue-500 text-sm underline whitespace-nowrap">
             {' '}
             Get in touch with us {'>>'}**
-          </nobr>
+          </span>
         </Link>{' '}
       </div>
+
       <div className="text-center">
         {make === 'Honda' ? <HondaOfferButton /> : <></>}
       </div>
@@ -785,9 +773,9 @@ export default function Cities({ params, searchParams }) {
         <div className="text-black text-4xl my-10 text-center md:text-2xl lg:text-2xl font-bold xs:text-xl xxs:text-2xl pt-10">
           Popular{' '}
           <span className="text-blue-500">
-            Searched {encodeURIComponent(make)} Parts
+            Searched {make} Parts
           </span>{' '}
-          in {decodeURIComponent(location)}
+          in {location}
         </div>
         <div className="grid grid-cols-5 sm:gril-cols-2 xxs:grid-cols-2 gap-2 s:grid-cols-2 xs:grid-cols-1 px-5 xs:px-2 xxs:px-2 md:grid-cols-3 lg:grid-cols-3 max-w-7xl mx-auto">
           {images.map((i, k) => (
@@ -821,6 +809,7 @@ export default function Cities({ params, searchParams }) {
           ))}
         </div>
       </div>
+
       <TenEntries make={make} />
 
       <section
@@ -831,33 +820,46 @@ export default function Cities({ params, searchParams }) {
           id={`all-${make}-brands`}
           className={`text-4xl md:text-3xl lg:text-3xl xs:text-2xl xxs:text-2xl font-semibold py-5 ${playfair_display.className}`}
         >
-          Used, Genuine & Aftermarket parts for{" "}
+          Used, Genuine & Aftermarket parts for{' '}
           <span className="text-blue-600">{make}</span> spare parts
         </h2>
 
         <ul className="grid grid-cols-6 md:grid-cols-5 xs:grid-cols-2 xxs:grid-cols-3 sm:grid-cols-3 xs:gap-2 xxs:gap-2 sm:gap-2 gap-4 my-10">
-          {posts.map((p, i) => (
-            <li key={i} className="list-none">
-              <Link
-                href="/search-by-brands-in-uae/[make]/[location]"
-                as={'/search-by-brands-in-uae/' + p.make + '/' + location}
-                title={p.make + ' spare parts in ' + location}
-                className="flex flex-col items-center justify-center border hover:border-blue-600 p-3 rounded-sm bg-white"
-              >
-                <Image
-                  alt={`${p.make} parts`}
-                  src={`/img/car-logos/${p.img}`}
-                  height={90}
-                  width={90}
-                  className="object-contain"
-                  priority
-                />
-                <span className={`mt-2 px-3 py-1 text-sm xl:text-2xl xxl:text-2xl font-medium font-sans text-white bg-blue-600 rounded-sm hover:bg-blue-700 text-center w-max ${firaSans.className}`}>
-                  {p.make}
-                </span>
-              </Link>
-            </li>
-          ))}
+          {posts.map((p) => {
+            const cleanBrandMake = decodeFully(p.make);
+            const isExcluded = excludedMakesSet.has(cleanBrandMake);
+            const href = isExcluded
+              ? `/search-by-make/${encodeURIComponent(cleanBrandMake)}`
+              : `/search-by-brands-in-uae/${encodeURIComponent(cleanBrandMake)}/${encodedLocation}`;
+
+            return (
+              <li key={p.id ?? cleanBrandMake} className="list-none">
+                <Link
+                  href={href}
+                  title={
+                    isExcluded
+                      ? `${cleanBrandMake} spare parts inquiry - Emirates Car`
+                      : `${cleanBrandMake} spare parts in ${location}`
+                  }
+                  className="flex flex-col items-center justify-center border hover:border-blue-600 p-3 rounded-sm bg-white"
+                >
+                  <Image
+                    alt={`${cleanBrandMake} parts`}
+                    src={`/img/car-logos/${p.img}`}
+                    height={90}
+                    width={90}
+                    className="object-contain"
+                    priority={false}
+                  />
+                  <span
+                    className={`mt-2 px-3 py-1 text-sm xl:text-2xl xxl:text-2xl font-medium font-sans text-white bg-blue-600 rounded-sm hover:bg-blue-700 text-center w-max ${firaSans.className}`}
+                  >
+                    {cleanBrandMake}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
 

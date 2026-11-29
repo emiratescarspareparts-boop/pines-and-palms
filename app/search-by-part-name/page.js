@@ -1,137 +1,256 @@
 import Link from 'next/link';
-import React from 'react';
-import FormComponent from '../../components/FormComponent';
 import Image from 'next/image';
+import FormComponent from '../../components/FormComponent';
 import Social from '../../components/Social';
 import Spare from '../../public/img/car-spare-parts.png';
 import SearchPartsComponent from '../../components/SearchPart';
-import Footer from '../../components/footer';
+import PartsData from '../../public/lib/parts.json';
+import CitiesData from '../../public/lib/cities.json';
+import CarData from '../../public/lib/car-data.json';
+import PartsByCategory from '../../components/PartsByCategory';
+
 export const revalidate = 1814400;
-export const dynamic = 'force-static'
+export const dynamic = 'force-static';
 export const fetchCache = 'force-cache';
 export const dynamicParams = false;
-import PartsData from "../../public/lib/parts.json"
-import CitiesData from "../../public/lib/cities.json"
-import CarData from "../../public/lib/car-data.json"
 
+const SITE_URL = 'https://www.emirates-car.com';
+const CANONICAL_PATH = '/search-by-part-name';
 
+export function generateMetadata() {
+  const title = 'Search Auto Spare Parts by Part Name in UAE | Emirates Car';
+  const description =
+    'Find genuine OEM, aftermarket, and used car spare parts by part name across Dubai, Sharjah, Abu Dhabi, and all UAE cities. Request fast quotes with VIN or model details.';
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `${SITE_URL}${CANONICAL_PATH}`,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `${SITE_URL}${CANONICAL_PATH}`,
+      siteName: 'Emirates Car',
+      type: 'website',
+      locale: 'en_AE',
+    },
+  };
+}
+
+function toSlug(value) {
+  return encodeURIComponent(String(value || '').trim());
+}
 
 export default function PartPage() {
-  const cities = CitiesData;
-  const partsposts = PartsData;
-  const modelsform = CarData;
+  const cities = Array.isArray(CitiesData) ? CitiesData : [];
+  const partsposts = Array.isArray(PartsData) ? PartsData : [];
+  const modelsform = Array.isArray(CarData) ? CarData : [];
+
+  const collectionJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Auto Spare Parts by Part Name in the UAE',
+    url: `${SITE_URL}${CANONICAL_PATH}`,
+    description:
+      'Browse car spare part categories and request quotes across Dubai, Sharjah, Abu Dhabi, and the United Arab Emirates.',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: partsposts.length,
+      itemListElement: partsposts.slice(0, 50).map((post, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: `${post.parts} spare parts in UAE`,
+        url: `${SITE_URL}/search-by-part-name/${toSlug(post.parts)}`,
+      })),
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Search by Part Name',
+        item: `${SITE_URL}${CANONICAL_PATH}`,
+      },
+    ],
+  };
+
   return (
-    <div>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
 
-      <div className="flex xs:grid xs:grid-cols-1 sm:grid sm:grid-cols-1 2xs:grid 2xs:grid-cols-1 xs:mx-auto">
-        <div className="w-3/4 2xs:w-full xs:w-full sm:w-full">
-          <div className="mx-10 xs:mx-4 2xs:mx-4 sm:mx-4 md:mx-5 mt-10 border border-gray-100 shadow-sm my-10">
-            <h1 className="text-blue-600 text-4xl md:text-lg lg:text-2xl font-extrabold xs:text-base 2xs:text-xs mx-10">
-              <Image
-                src={Spare}
-                alt="auto spare parts in dubai"
-                height={50}
-                width={50}
-              />{' '}
-              SEARCH YOUR PARTS BY CAR PART NAME
-            </h1>
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
+          {/* Main Content Column */}
+          <main className="w-full lg:w-3/4">
+            <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <header className="border-b border-slate-100 pb-6">
+                <nav aria-label="Breadcrumb" className="mb-3 text-xs font-medium text-slate-500">
+                  <ol className="flex flex-wrap items-center gap-1.5">
+                    <li>
+                      <Link href="/" className="hover:text-blue-600 hover:underline">
+                        Home
+                      </Link>
+                    </li>
+                    <li aria-hidden="true">/</li>
+                    <li className="font-semibold text-slate-800" aria-current="page">
+                      <Link href="/search-by-part-name" className="hover:text-blue-600 hover:underline">
+                        Search by Part Name
+                      </Link>
+                    </li>
+                  </ol>
+                </nav>
 
-            <p className="text-gray-600 text-base md:text-lg lg:text-2xl font-normal font-sans xs:text-xs 2xs:text-xs mx-10 xs:ml-3 underline pt-4">
-              <nobr className="text-blue-400 no-underline">
-                <i className="fal fa-car-garage"></i> Current path:&nbsp;&nbsp;
-              </nobr>
-              index{'>>>'}
-            </p>
-            <section>
-              <SearchPartsComponent partsposts={partsposts} />
-              <div className="grid grid-cols-4 xs:ml-4 md:mx-4 sm:ml-0 xs:grid xs:grid-cols-2 sm:grid sm:grid-cols-2 md:grid md:grid-cols-3 2xs:grid 2xs:grid-cols-3 gap-1 2xs:mx-4 md:ml-11 m-1 my-10">
-                {partsposts.map((post, i) => (
-                  <div key={i}>
-                    <Link
-                      href="/search-by-part-name/[parts]"
-                      as={'/search-by-part-name/' + post.parts}
-                      title={post.parts + ' in uae'}
-                    >
-                      <span className="border border-blue-800 h-full p-3">
-                        <p className="text-center text-lg xs:text-2xl xs:text-center font-mono text-blue-500 underline hover:text-blue-700 focus:text-blue-700 ">
-                          {post.parts}
-                        </p>
-                      </span>
-                    </Link>
+                <div className="flex items-center gap-3.5">
+                  <Image
+                    src={Spare}
+                    alt="Auto spare parts catalog in the UAE"
+                    height={48}
+                    width={48}
+                    className="h-12 w-12 shrink-0 object-contain"
+                    priority
+                  />
+                  <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+                    Auto Spare Parts in the UAE – OEM, Aftermarket & Used Car Parts
+                  </h1>
+                </div>
+
+                <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                  Select a spare part category below to browse options or submit a quick quote request with your vehicle make, model, year, or chassis/VIN number.
+                </p>
+              </header>
+
+              {/* Part Search & Directory */}
+              <section aria-labelledby="part-categories-heading" className="mt-6">
+                <h2 id="part-categories-heading" className="sr-only">
+                  Spare Part Categories
+                </h2>
+
+                <SearchPartsComponent partsposts={partsposts} />
+
+                <PartsByCategory partsposts={partsposts} />
+              </section>
+
+              {/* Social & Quote Request Form */}
+              <section
+                aria-labelledby="quote-request-heading"
+                className="mt-10 rounded-xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6"
+              >
+                <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div>
+                    <h2 id="quote-request-heading" className="text-lg font-bold text-slate-900">
+                      Request a Spare Part Quote
+                    </h2>
+                    <p className="text-sm text-slate-600">
+                      Compare availability and pricing across OEM, aftermarket, and used parts.
+                    </p>
                   </div>
-                ))}
-              </div>
-            </section>
-            <div className="place-content-center grid grid-cols-1 gap-3 xs:grid-cols-1 xs:grid s:grid s:grid-cols-1 py-5 xl:mx-10 lg:mx-10 md:mx-10 sm:mx-5 xs:mx-2 xs:py-0 2xs:mx-2 s:mx-2  md:ml-11 my-5 mx-10">
-              <Social />
-              <FormComponent formsData={modelsform} postFilter={partsposts} page={`/search-by-part-name`} />
-            </div>
-            <div className="place-content-center grid grid-cols-1 gap-3 xs:grid-cols-1 xs:grid s:grid s:grid-cols-1 py-5 xl:mx-10 lg:mx-10 md:mx-10 sm:mx-5 xs:mx-2 xs:py-0 2xs:mx-2 s:mx-2  md:ml-11 my-10 mx-10">
-              <p className="text-base font-medium text-gray-500 p-5">
-                We deal with any country auto spare parts including japanese,
-                american, german, chinese, indian, Korean, french, british in
-                UAE. We also operate in main cities such as dubai, sharjah, abu
-                dhabi, ajman, al quoz, jumeirah, deira etc. You can check our
-                catalogue at{' '}
-                <Link
-                  href="/search-by-part-name"
-                  className="text-blue-400 underline"
-                >
-                  https://www.emirates-car.com/search-by-part-name
-                </Link>
-                .
-              </p>
-              <p className="text-base font-medium text-gray-500 p-5">
-                UAE Automobile industry is slowly shifting towards a service
-                oriented business model based on consumer data and customer
-                experience. Now companies are trying to adapt to the current
-                need of the trends Markets. They rely on consumer data for
-                knowing the sale interest of the customers based on the
-                experience through analytics software. Owners are now thinking
-                ways to accommodate the market through the trends analytics in
-                order to keep the company into their targeted level. Previously
-                there were cars running on petrol in which UAE is one of the
-                largest producer and diesel. Since the beginning era of electric
-                vehicle have started, many people are opting for electric
-                vehicles in spite of its shortcomings because it is more
-                affordable comapared to vehicle running on diesel or petrol. By
-                this transition there is no difference in usage of irreversible
-                energy.
-              </p>
-              <p className="text-base font-medium text-gray-500 p-5">
-                We provide auto spare parts for any vehicles including :
-                <ul className="list-disc">
-                  <li>New auto spare parts</li>
-                  <li>Used auto spare parts</li>
-                  <li>Genuine auto spare parts</li>
-                  <li>Aftermarket auto spare parts</li>
-                </ul>
-              </p>
-            </div>
-          </div>
-        </div>
-        <div className="w-1/4 text-sm font-sans xs:w-full 2xs:w-full sm:w-full my-10">
-          <div className="xs:grid xs:grid-cols-1 2xs:w-full sm:w-full md:w-full text-5xl lg:text-4xl md:text-base sm:text-2xl text-blue-400 font-bold py-4 sm:mt-5 md:mt-5 lg:mx-2 xs:text-xl  xl:text-lg 2xs:text-2xl px-5  text-justify font-sans">
-            SEARCH PARTS BY COUNTRIES (U.A.E)
-          </div>
-          <div className="xs:grid xs:grid-cols-1 2xs:w-full sm:w-full md:w-full 2xs:grid 2xs:grid-cols-1 sm:grid sm:grid-cols-1 py-4 sm:mt-5 lg:mx-2 xs:text-xs xl:text-lg 2xs:text-xs px-5  font-sans">
-            {cities.map((post, i) => (
-              <div key={i}>
-                <Link
-                  href="/search-by-cities-in-uae/[city]"
-                  as={'/search-by-cities-in-uae/' + post.city}
-                  title={'car spare parts ' + post.city}
-                >
-                  <p className="text-base hover:text-blue-700 focus:text-blue-700  text-gray-500">
-                    <i className="far fa-compass"></i> {post.city}
+                  <Social />
+                </div>
+
+                <FormComponent
+                  formsData={modelsform}
+                  postFilter={partsposts}
+                  page="/search-by-part-name"
+                />
+              </section>
+
+              {/* Semantic Domain & Sourcing Information */}
+              <section
+                aria-labelledby="sourcing-info-heading"
+                className="mt-10 space-y-6 border-t border-slate-100 pt-8 text-sm leading-relaxed text-slate-600 sm:text-base"
+              >
+                <div>
+                  <h2 id="sourcing-info-heading" className="text-xl font-bold text-slate-900">
+                    Multi-Origin Auto Parts Across the UAE
+                  </h2>
+                  <p className="mt-2">
+                    We source replacement components for Japanese, American, German, Korean, Chinese, British, and French vehicles operating across the UAE, with fulfillment support across Dubai, Sharjah, Abu Dhabi, Ajman, Al Quoz, Deira, and Jumeirah.
                   </p>
-                </Link>
-              </div>
-            ))}
-          </div>
+                </div>
+
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Part Conditions Available
+                  </h3>
+                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-slate-700">
+                    <li>
+                      <strong>Genuine / OEM Auto Spare Parts:</strong> Factory-spec components engineered for exact fitment and durability.
+                    </li>
+                    <li>
+                      <strong>Aftermarket Auto Spare Parts:</strong> Cost-effective replacement options from established automotive manufacturers.
+                    </li>
+                    <li>
+                      <strong>Used / Salvage Auto Spare Parts:</strong> Inspected pulled or pre-owned parts for budget-conscious repairs and older models.
+                    </li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">
+                    Evolving Vehicle Needs &amp; Fitment Accuracy
+                  </h3>
+                  <p className="mt-2">
+                    As UAE drivers balance traditional petrol and diesel vehicles with newer hybrid and electric models, verifying exact part numbers by vehicle make, model year, and chassis/VIN helps prevent fitment mismatches and speeds up sourcing.
+                  </p>
+                </div>
+              </section>
+            </article>
+          </main>
+
+          {/* Sidebar: UAE Cities */}
+          <aside
+            aria-label="UAE Cities Spare Parts Directory"
+            className="w-full lg:w-1/4 lg:sticky lg:top-6"
+          >
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="border-b border-slate-100 pb-3 text-base font-extrabold tracking-wide text-slate-900 uppercase">
+                Search Parts by UAE City
+              </h2>
+              <ul className="mt-3 divide-y divide-slate-100">
+                {cities.map((post, i) => {
+                  const cityName = String(post.city || '').trim();
+                  return (
+                    <li key={post.id ?? `${cityName}-${i}`}>
+                      <Link
+                        href={`/search-by-cities-in-uae/${toSlug(cityName)}`}
+                        title={`Car spare parts in ${cityName}`}
+                        className="flex items-center justify-between py-2.5 text-sm font-medium text-slate-700 transition hover:text-blue-600"
+                      >
+                        <span className="flex items-center gap-2">
+                          <i className="far fa-compass text-blue-500" aria-hidden="true" />
+                          {cityName}
+                        </span>
+                        <span className="text-xs text-slate-400" aria-hidden="true">
+                          &rarr;
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </aside>
         </div>
       </div>
-      <Footer />
     </div>
   );
 }

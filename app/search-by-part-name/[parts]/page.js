@@ -4,17 +4,20 @@ import Link from 'next/link';
 import TenEntries from '../../../components/tenentries';
 import Counter from '../../../components/service-countup';
 import { notFound } from 'next/navigation';
-import products from "../../../public/products.json"
+import products from '../../../public/products.json';
 import { Fira_Sans, Playfair_Display } from 'next/font/google';
-import PartsData from "../../../public/lib/parts.json"
-import CarData from "../../../public/lib/car-data.json"
-import CitiesData from "../../../public/lib/cities.json"
+import PartsData from '../../../public/lib/parts.json';
+import CarData from '../../../public/lib/car-data.json';
+import CitiesData from '../../../public/lib/cities.json';
 import Product from './Product';
 import FormRender from '../../../components/FormRender';
+
 export const revalidate = 1814400;
-export const dynamic = 'force-static'
+export const dynamic = 'force-static';
 export const fetchCache = 'force-cache';
 export const dynamicParams = false;
+
+const SITE_URL = 'https://www.emirates-car.com';
 
 const playfair_display = Playfair_Display({
   subsets: ['latin'],
@@ -31,157 +34,239 @@ const firaSans = Fira_Sans({
 
 const selectedParts = [
   // Tier 1
-  "Battery", "Engine Assembly", "Gearbox", "Radiator",
-  "AC Compressor", "Alternator", "Suspension", "Shock Absorber",
-  "Headlight Assembly", "Bumpers", "Brake Disc", "Turbocharger",
+  'Battery',
+  'Engine Assembly',
+  'Gearbox',
+  'Radiator',
+  'AC Compressor',
+  'Alternator',
+  'Suspension',
+  'Shock Absorber',
+  'Headlight Assembly',
+  'Bumpers',
+  'Brake Disc',
+  'Turbocharger',
   // Tier 2
-  "Steering Rack", "Water Pump", "Fuel Pump", "Starter",
-  "Taillight", "Axle Assembly", "Lower Control Arm", "Upper Control Arm",
-  "Catalytic Convertor", "AC Condenser", "Wheel", "Mirrors"
-]
-
-const excludedMakes = [
-  'Buick', 'Eagle', 'Lotus', 'Plymouth', 'Pontiac', 'Saab', 'Subaru',
-  'Alpha Romeo', 'Geo', 'Oldsmobile', 'Isuzu', 'Saturn', 'Corbin', 'Holden',
-  'Spyker', 'Spyker Cars', 'Aston Martin', 'Panoz', 'Foose', 'Morgan', 'Aptera',
-  'Smart', 'SRT', 'Roush Performance', 'Pagani', 'Mobility Ventures LLC',
-  'RUF Automobile', 'Koenigsegg', 'Karma', 'Polestar', 'STI', 'Kandi', 'Abarth',
-  'Dorcen', 'Foton', 'W Motors', 'Opel', 'Skoda', 'Hillman', 'Austin', 'Fillmore',
-  'Maybach', 'Merkur', 'Rambler', 'Shelby', 'Studebaker', 'Great Wall GWM', 'Zeekr', 'ZNA', 'GAC', 'Gs7', 'Hongqi',
-  'W Motor', 'JAC', 'Jaecoo', 'Jetour', 'TANK', 'Soueast', 'Zarooq Motors', 'Changan', 'Maxus', 'Haval', 'Zotye', 'Sandstorm',
-  'Chery', 'Geely', 'BAIC', 'Bestune'
+  'Steering Rack',
+  'Water Pump',
+  'Fuel Pump',
+  'Starter',
+  'Taillight',
+  'Axle Assembly',
+  'Lower Control Arm',
+  'Upper Control Arm',
+  'Catalytic Convertor',
+  'AC Condenser',
+  'Wheel',
+  'Mirrors',
 ];
 
+const excludedMakes = new Set([
+  'Buick',
+  'Eagle',
+  'Lotus',
+  'Plymouth',
+  'Pontiac',
+  'Saab',
+  'Subaru',
+  'Alpha Romeo',
+  'Geo',
+  'Oldsmobile',
+  'Isuzu',
+  'Saturn',
+  'Corbin',
+  'Holden',
+  'Spyker',
+  'Spyker Cars',
+  'Aston Martin',
+  'Panoz',
+  'Foose',
+  'Morgan',
+  'Aptera',
+  'Smart',
+  'SRT',
+  'Roush Performance',
+  'Pagani',
+  'Mobility Ventures LLC',
+  'RUF Automobile',
+  'Koenigsegg',
+  'Karma',
+  'Polestar',
+  'STI',
+  'Kandi',
+  'Abarth',
+  'Dorcen',
+  'Foton',
+  'W Motors',
+  'Opel',
+  'Skoda',
+  'Hillman',
+  'Austin',
+  'Fillmore',
+  'Maybach',
+  'Merkur',
+  'Rambler',
+  'Shelby',
+  'Studebaker',
+  'Great Wall GWM',
+  'Zeekr',
+  'ZNA',
+  'GAC',
+  'Gs7',
+  'Hongqi',
+  'W Motor',
+  'JAC',
+  'Jaecoo',
+  'Jetour',
+  'TANK',
+  'Soueast',
+  'Zarooq Motors',
+  'Changan',
+  'Maxus',
+  'Haval',
+  'Zotye',
+  'Sandstorm',
+  'Chery',
+  'Geely',
+  'BAIC',
+  'Bestune',
+]);
+
+const STATIC_CITIES = [
+  'Abu Dhabi',
+  'Dubai',
+  'Sharjah',
+  'Deira',
+  'Ajman',
+  'Al Ain',
+  'Al Quoz',
+  'Al Fujairah',
+];
+
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(String(value || '')).trim();
+  } catch {
+    return String(value || '').trim();
+  }
+}
 
 export function generateStaticParams() {
   try {
-    const params = [];
-
-    for (let i = 0; i < PartsData.length; i++) {
-      const item = PartsData[i];
-      params.push({
-        parts: encodeURIComponent(item.parts),
-      });
-    }
-
-    return params;
+    if (!Array.isArray(PartsData)) return [];
+    return PartsData.filter((item) => item && item.parts).map((item) => ({
+      parts: encodeURIComponent(String(item.parts).trim()),
+    }));
   } catch (error) {
     console.error('Error generating static params from JSON:', error);
     return [];
   }
 }
 
-function getMake() {
-  const uniqueMakes = {};
-  for (let i = 0; i < CarData.length; i++) {
-    const car = CarData[i];
-    if (!uniqueMakes[car.make]) {
-      uniqueMakes[car.make] = car;
+function getUniqueMakes() {
+  if (!Array.isArray(CarData)) return [];
+  const uniqueMakes = new Map();
+  for (const car of CarData) {
+    if (car && car.make && !uniqueMakes.has(car.make)) {
+      uniqueMakes.set(car.make, car);
     }
   }
-  return Object.values(uniqueMakes);
+  return Array.from(uniqueMakes.values());
 }
-function getPartsData(parts) {
-  const decodedParts = decodeURIComponent(parts);
 
-  for (let i = 0; i < PartsData.length; i++) {
-    const item = PartsData[i];
-    if (item.parts === decodedParts) {
-      return item;
+function getPartsData(rawPart) {
+  const decodedPart = safeDecode(rawPart);
+  if (!decodedPart) return null;
+
+  if (Array.isArray(PartsData)) {
+    const matched = PartsData.find(
+      (item) =>
+        item &&
+        String(item.parts || '').toLowerCase() === decodedPart.toLowerCase()
+    );
+    if (matched) {
+      return {
+        ...matched,
+        parts: String(matched.parts).trim(),
+        img: matched.img || '/img/parts/car-spare-parts.png',
+      };
     }
   }
 
   return {
-    parts: decodedParts,
-    category: "Auto Parts",
-    description: "",
-    img: "/img/parts/car-spare-parts.png"
+    parts: decodedPart,
+    category: 'Auto Parts',
+    description: '',
+    img: '/img/parts/car-spare-parts.png',
   };
 }
-export function generateMetadata({ params }) {
-  const { parts } = params;
-  const decodedParts = decodeURIComponent(parts);
-  const partsData = getPartsData(parts);
 
-  const category = partsData?.category
-    ? `Vehicle Parts & Accessories > ${partsData.category} > ${decodedParts}`
-    : `Vehicle Parts & Accessories > ${decodedParts}`;
+export async function generateMetadata({ params }) {
+  const resolvedParams = await params;
+  const rawPart = resolvedParams?.parts || '';
+  const partsData = getPartsData(rawPart);
+  const partName = partsData?.parts || safeDecode(rawPart) || 'Auto Spare Parts';
+  const encodedSlug = encodeURIComponent(partName);
+
+  const title = `Car ${partName} Parts in UAE – Used, New, Genuine & Aftermarket | EMIRATESCAR`;
+  const description = `Order ${partName} auto spare parts online in Dubai, Sharjah, Abu Dhabi, Ajman, Al Quoz, Deira, Al Ain & Fujairah. Compare genuine OEM, aftermarket, and used options.`;
+  const canonicalUrl = `${SITE_URL}/search-by-part-name/${encodedSlug}`;
 
   return {
-    title: `Car ${decodedParts} Parts Order Online in UAE | Best Prices | EMIRATESCAR`,
-    description: `Buy ${decodedParts} Online and Get delivered Used, New, Genuine / Original / OEM, Aftermarket auto spare parts Online in Dubai, Sharjah, Ajman, Ras Al Khaimah, Abu Dhabi, Fujairah & Al Ain`,
+    title,
+    description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
-      title: `Car ${decodedParts} Parts Order Online in UAE | Best Prices | EMIRATESCAR`,
-      description: `Buy ${decodedParts} Online and Get delivered Used, New, Genuine / Original / OEM, Aftermarket auto spare parts Online in Dubai, Sharjah, Ajman, Ras Al Khaimah, Abu Dhabi, Fujairah & Al Ain`,
-      url: 'https://www.emirates-car.com/search-by-part-name/' + parts,
-      image: 'https://www.emirates-car.com/img/car-spare-parts.png',
+      title,
+      description,
+      url: canonicalUrl,
       siteName: 'EMIRATESCAR',
       images: [
         {
-          url: 'https://www.emirates-car.com/icon-192x192.png',
-          width: 192,
-          height: 192,
-        },
-        {
-          url: 'https://www.emirates-car.com/icons/icon-512x512.png',
-          width: 512,
-          height: 512,
-          alt: 'car parts',
+          url: `${SITE_URL}/img/car-spare-parts.png`,
+          width: 800,
+          height: 600,
+          alt: `${partName} spare parts in UAE`,
         },
       ],
-      locale: 'en_US',
+      locale: 'en_AE',
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: `Car ${decodedParts} Parts Order Online in UAE | Best Prices | EMIRATESCAR`,
-      url: 'https://www.emirates-car.com/search-by-part-name/' + decodedParts,
-      description: `Buy ${decodedParts} Online and Get delivered Used, New, Genuine / Original / OEM, Aftermarket auto spare parts Online in UAE`,
-      images: ['https://www.emirates-car.com/icons/favicon-32x32.png'],
+      title,
+      description,
+      images: [`${SITE_URL}/img/car-spare-parts.png`],
     },
-    icons: {
-      icon: 'https://www.emirates-car.com/icons/favicon-32x32.png',
-      shortcut: 'https://www.emirates-car.com/icons/icon-96x96.png',
-      apple: 'https://www.emirates-car.com/icons/icon-192x192.png',
-      other: {
-        rel: 'apple-touch-icon-precomposed',
-        url: 'https://www.emirates-car.com/icons/icon-152x152.png',
-      },
-    },
-    category: category,
-    alternates: {
-      canonical: `https://www.emirates-car.com/search-by-part-name/${parts}`,
-    },
-    keywords: `car ${decodedParts} price, car ${decodedParts} cost, car ${decodedParts} near me, car ${decodedParts} replacement, ${decodedParts} price in UAE, ${decodedParts} sharjah cost, ${decodedParts} dubai cost, ${decodedParts} abu dhabi price, best ${decodedParts} abu dhabi, best ${decodedParts} dubai, best ${decodedParts} sharjah`,
   };
 }
 
-export default function Parts({ params, searchParams }) {
-  const { parts } = params;
-  const partsData = getPartsData(parts);
-  const staticcity = [
-    "Abu Dhabi", "Dubai", "Sharjah", "Deira", "Ajman", "Al Ain", "Al Quoz", "Al Fujairah"
-  ]
-  let filteredProducts = products.filter(
-    (p) =>
-      p.subcategory.toLowerCase() === parts.toLowerCase()
-  );
+export default async function Parts({ params, searchParams }) {
+  const resolvedParams = await params;
+  const resolvedSearchParams = (await searchParams) || {};
 
-  if (!partsData || partsData.length === 0) {
+  const partsData = getPartsData(resolvedParams?.parts);
+  if (!partsData || !partsData.parts) {
     notFound();
   }
 
-  const cities = CitiesData;
-  const makedatas = getMake();
-  const partsposts = PartsData;
-  const modelsform = CarData;
+  const partName = partsData.parts;
+  const encodedPart = encodeURIComponent(partName);
+  const partSlugLower = partName.toLowerCase();
+
+  let filteredProducts = Array.isArray(products)
+    ? products.filter(
+      (p) => String(p.subcategory || '').toLowerCase() === partSlugLower
+    )
+    : [];
 
   const {
-    "filter_car_parts[]": categories = [],
-    "engine[]": engines = [],
-    "compatibility[]": compats = [],
-    search = "",
-  } = searchParams || {};
+    'filter_car_parts[]': categories = [],
+    'engine[]': engines = [],
+    'compatibility[]': compats = [],
+  } = resolvedSearchParams;
 
   const selectedCategories = Array.isArray(categories)
     ? categories
@@ -201,8 +286,6 @@ export default function Parts({ params, searchParams }) {
       ? [compats]
       : [];
 
-
-  // STEP 3 — Filter based on searchParams
   if (selectedCategories.length > 0) {
     filteredProducts = filteredProducts.filter((p) =>
       selectedCategories.includes(p.category)
@@ -211,198 +294,319 @@ export default function Parts({ params, searchParams }) {
 
   if (selectedEngines.length > 0) {
     filteredProducts = filteredProducts.filter((p) =>
-      p.engine?.some((e) => selectedEngines.includes(e))
+      Array.isArray(p.engine) && p.engine.some((e) => selectedEngines.includes(e))
     );
   }
 
   if (selectedCompats.length > 0) {
-    filteredProducts = filteredProducts.filter((p) =>
-      p.compatibility?.some((c) =>
-        selectedCompats.includes(
-          `${c.make} ${c.model} ${c.years ? `(${c.years})` : ""}`
+    filteredProducts = filteredProducts.filter(
+      (p) =>
+        Array.isArray(p.compatibility) &&
+        p.compatibility.some((c) =>
+          selectedCompats.includes(
+            `${c.make} ${c.model} ${c.years ? `(${c.years})` : ''}`.trim()
+          )
         )
-      )
     );
   }
 
+  const makesList = getUniqueMakes().filter((m) => !excludedMakes.has(m.make));
+  const partsposts = Array.isArray(PartsData) ? PartsData : [];
+  const modelsform = Array.isArray(CarData) ? CarData : [];
+  const extraCities = Array.isArray(CitiesData)
+    ? CitiesData.map((c) => (typeof c === 'string' ? c : c?.city)).filter(Boolean)
+    : [];
+  const locationsList = Array.from(new Set([...STATIC_CITIES, ...extraCities]));
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Parts by Name',
+        item: `${SITE_URL}/search-by-part-name`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: partName,
+        item: `${SITE_URL}/search-by-part-name/${encodedPart}`,
+      },
+    ],
+  };
+
+  const productJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: `${partName} Auto Spare Parts in UAE`,
+    category: partsData.category || 'Auto Parts',
+    description:
+      partsData.description ||
+      `New, genuine OEM, aftermarket, and used ${partName} replacement parts available across the UAE.`,
+    image: `${SITE_URL}${partsData.img}`,
+    brand: {
+      '@type': 'Brand',
+      name: 'EMIRATESCAR',
+    },
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: 'AED',
+      availability: 'https://schema.org/InStock',
+      areaServed: {
+        '@type': 'Country',
+        name: 'United Arab Emirates',
+      },
+    },
+  };
 
   return (
-    <div className='max-w-7xl mx-auto'>
-      <div className="py-5 xxs:px-7 sm:px-7 s:py-6 lg:mx-6 md:mx-6 xs:mx-2 xxs:mx-2 max-w-7xl mx-auto">
-        <div className="bg-backgroundlight rounded-sm">
-          <div className="grid grid-cols-2 xs:grid xs:grid-cols-1 s:grid s:grid-cols-1 xs:text-center sm:grid sm:grid-cols-2 xxs:grid xxs:grid-cols-1 xs:pt-5 s:pt-5">
-            <div>
-              <div className="ml-8 md:ml-8 xs:ml-1 xxs:ml-4 xxs:mt-8 xs:px-5 sm:ml-6 lg:ml-1 xl:ml-20 sm:mx-auto mt-10 sm:mt-12 md:mt-10 lg:mt-20 lg:px-8 xl:mt-28 xs:mt-2 xs:text-left s:mt-2">
-                <div className="lg:text-left">
-                  <h2 className="block text-2xl sm:text-sm xs:text-base xxs:text-base md:text-lg lg:text-2xl font-medium font-poppins text-gray-800  lg:leading-tight dark:text-white">
-                    <span class="block">
-                      Expert Parts&nbsp;
-                      <span class="text-blue-600">
-                        Seamless Performance
-                      </span>
-                    </span>
-                  </h2>
-                  <h1 className={`mt-3 text-4xl lg:text-4xl sm:text-lg xs:text-xl xxs:text-xl md:text-xl font-bold ${playfair_display.className}`}>
-                    Car <span className="text-blue-500">{partsData.parts}</span> - Used, New, Genuine, Aftermarket{' '}
-                    in UAE at Best Prices
-                  </h1>
-                  <div className="mt-5 sm:mt-5 xxs:my-5 xs:my-5 lg:justify-start">
-                    <div className="py-3 px-4 sm:py-0 sm:px-0 w-1/2 lg:w-full xs:w-full xxs:w-3/4 xs:mx-auto s:w-full sm:w-3/4 md:w-full md:mx-auto md:px-0 md:py-0 xs:py-0 xs:px-0 xxs:px-0 xxs:py-0 lg:px-0 lg:py-0 xl:px-0 xl:py-0 xxl:px-0 xxl:py-0 rounded-lg shadow-md sm:shadow-none">
-                      <a
-                        href="#myForm"
-                        title="vehicle parts online"
-                        className="flex items-center justify-center py-2 xs:py-2 xxs:py-1 sm:py-0 text-xl sm:text-base xl:text-xl border border-transparent font-medium rounded-sm text-white bg-blue-600 hover:bg-blue-700 md:py-2 md:text-md md:text-lg md:px-5 xs:text-sm xxs:text-sm xxs:my-2 lg:my-2 s:text-sm s:my-2 focus:filter brightness-125"
-                      >
-                        Inquire Now
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="xxs:hidden xs:hidden p-35 md:p-20 lg:p-20">
-              <Image
-                alt="emirates car"
-                className="rounded-sm"
-                src={partsData.img}
-                width={400}
-                height={400}
-              />
+    <main
+      className={`mx-auto max-w-7xl overflow-x-clip text-slate-900 s:px-2 xs:px-3 xxs:px-3.5 sm:px-5 md:px-6 lg:px-8 xl:px-8 xxl:px-10 s:py-4 xs:py-5 py-6 ${playfair_display.variable} ${firaSans.variable}`}
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
+
+      {/* Breadcrumb Navigation */}
+      <nav aria-label="Breadcrumb" className="mb-3 s:text-[11px] xs:text-xs text-xs font-medium text-slate-500">
+        <ol className="flex flex-wrap items-center gap-1">
+          <li>
+            <Link href="/" className="hover:text-blue-600 hover:underline">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href="/search-by-part-name" className="hover:text-blue-600 hover:underline">
+              Parts
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li className="font-semibold text-slate-800" aria-current="page">
+            <Link href={`/search-by-part-name/${partName}`} className="hover:text-blue-600 hover:underline">
+              {partName}
+            </Link>
+          </li>
+        </ol>
+      </nav>
+
+      {/* Hero Section */}
+      <header className="rounded-xl border border-slate-200 bg-white shadow-sm s:p-3 xs:p-4 xxs:p-5 sm:p-6 md:p-7 lg:p-8 xl:p-8 xxl:p-10">
+        <div className="grid grid-cols-1 xl:grid-cols-2 xxl:grid-cols-2 items-center gap-6">
+          <div className="lg:col-span-7">
+            <p className="font-semibold uppercase tracking-wide text-blue-600 s:text-[10px] xs:text-xs text-xs">
+              Expert Parts &middot; Seamless Performance
+            </p>
+            <h1
+              className={`mt-2 font-bold tracking-tight text-slate-900 s:text-lg xs:text-xl xxs:text-2xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-4xl xxl:text-5xl ${playfair_display.className}`}
+            >
+              Car <span className="text-blue-600">{partName}</span> in UAE &ndash; Used, New, Genuine &amp; Aftermarket
+            </h1>
+            <p className="mt-3 leading-relaxed text-slate-600 s:text-xs xs:text-xs xxs:text-sm sm:text-sm md:text-base lg:text-base xl:text-base xxl:text-lg">
+              Source compatible {partName} replacements across Dubai, Sharjah, Abu Dhabi, and the UAE. Compare OEM, aftermarket, and inspected used options with VIN or vehicle model details.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center s:gap-2 gap-3">
+              <a
+                href="#myForm"
+                className="inline-flex items-center justify-center rounded-lg bg-blue-600 font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 s:w-full s:px-3 s:py-2 s:text-xs xs:px-4 xs:py-2 xs:text-sm px-5 py-2.5 text-sm"
+              >
+                Inquire Now
+              </a>
+              <a
+                href="#by-make"
+                className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white font-semibold text-slate-700 transition hover:bg-slate-50 s:w-full s:px-3 s:py-2 s:text-xs xs:px-4 xs:py-2 xs:text-sm px-4 py-2.5 text-sm"
+              >
+                Browse by Brand
+              </a>
             </div>
           </div>
+
+          <div className="flex justify-center lg:col-span-5">
+            <Image
+              src={partsData.img}
+              alt={`${partName} spare part in UAE`}
+              width={360}
+              height={280}
+              className="w-auto rounded-lg object-contain s:h-36 xs:h-44 xxs:h-48 sm:h-52 md:h-56 lg:h-64 xl:h-64 xxl:h-72"
+              priority
+            />
+          </div>
         </div>
-      </div>
+      </header>
 
-      <div className='sm:max-w-xl lg:max-w-2xl md:max-w-xl xl:max-w-2xl xxl:max-w-2xl mx-auto xs:mx-3 xxs:mx-3 sm:mx-5'>
-        <FormRender formsData={modelsform} page={`/search-by-part-name/${parts}`} />
-      </div>
+      {/* Quote Inquiry Form */}
+      <section id="myForm" aria-label="Request a spare part quote" className="s:mt-6 mt-8">
+        <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white shadow-sm s:p-3 xs:p-4 xxs:p-4 sm:p-6 md:p-6 lg:p-7 xl:p-8 xxl:p-8">
+          <FormRender
+            formsData={modelsform}
+            page={`/search-by-part-name/${encodedPart}`}
+          />
+        </div>
+      </section>
 
-
-      <section>
-        {filteredProducts.length > 0 ?
+      {/* Filtered Catalog Products (when present) */}
+      {filteredProducts.length > 0 && (
+        <section aria-label={`${partName} catalog options`} className="s:mt-6 mt-10">
           <Product
-            parts={parts}
+            parts={partName}
             allProducts={products}
             products={filteredProducts}
-          /> : <></>}
-      </section>
-
-
-      <section className="mt-10 shadow-sm mx-4 md:mx-4 lg:max-w-4xl lg:mx-auto xl:mx-10 bg-gray-100 px-20 xs:px-3 xxs:px-3">
-        <div className="container py-6">
-          <h2 className={`text-black text-4xl text-center md:text-2xl lg:text-3xl font-bold xs:text-xl xxs:text-2xl pt-10 ${firaSans.className}`}>
-            Car {decodeURIComponent(parts)} in UAE
-          </h2>
-
-          <ul className="grid grid-cols-4 md:grid-cols-3 sm:grid-cols-4 xs:grid-cols-2 xxs:grid-cols-3 gap-3 xs:gap-1 mt-10">
-            {partsposts.map((post, i) => {
-              const isPartAvailable = selectedParts.includes(post.parts);
-              const linkHref = isPartAvailable
-                ? `/search-by-part-name/${encodeURIComponent(post.parts)}`
-                : `/get-in-touch`;
-
-              return (
-                <li key={i} className="border">
-                  <a href={linkHref} target="_blank" title={`car ${post.parts} price`}>
-                    <div className="flex flex-col hover:border-blue-600 py-3 bg-gray-100 rounded-sm">
-
-                      <p className="text-center font-sans font-medium text-base">
-                        <span>{post.parts}</span>
-                      </p>
-                    </div>
-                  </a>
-                </li>
-              )
-            })}
-          </ul>
-        </div>
-      </section>
-
-      <div className="flex xs:grid xs:grid-cols-1 s:grid s:grid-cols-1 sm:grid sm:grid-cols-1 xxs:grid xxs:grid-cols-1">
-        <div>
-          <div className="grid grid-cols-1 s:grid s:grid-cols-1 xs:grid xs:grid-cols-1 xxs:grid xxs:grid-cols-1 sm:grid sm:grid-cols-1">
-            <div className="p-5 pt-10">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3722504.3860201286!2d51.71183150969869!3d24.337497293019872!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5e48dfb1ab12bd%3A0x33d32f56c0080aa7!2sUnited%20Arab%20Emirates!5e0!3m2!1sen!2sin!4v1641654109734!5m2!1sen!2sin"
-                title={"used car " + parts + ' price dubai'}
-                width="100%"
-                height="100%"
-                style={{ border: '0' }}
-                allowFullScreen=""
-                loading="lazy"
-              ></iframe>
-            </div>
-          </div>
-        </div>
-      </div>
+          />
+        </section>
+      )}
+      {/* 1. Search part for make */}
       <section
-        aria-labelledby={`${parts}`}
-        className="mt-10 shadow-sm mx-4 md:mx-4 lg:max-w-4xl lg:mx-auto xl:mx-10 bg-bglight px-5 md:px-20 lg:px-10"
+        id="by-make"
+        aria-labelledby="heading-by-make"
+        className="rounded-xl border border-slate-200 bg-white shadow-sm s:mt-6 mt-10 s:p-3 xs:p-4 xxs:p-5 sm:p-6 md:p-7 lg:p-8 xl:p-8 xxl:p-10"
       >
         <h2
-          id={`${parts}`}
-          className={`text-4xl md:text-3xl lg:text-3xl xs:text-2xl xxs:text-2xl font-semibold py-5 ${playfair_display.className}`}
+          id="heading-by-make"
+          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair_display.className}`}
         >
-          Car <span className="text-blue-600">{decodeURIComponent(parts)}</span> for Any Car Brands in UAE
+          {partName} by Car Brand in the UAE
         </h2>
+        <p className="mt-1.5 text-slate-600 s:text-xs xs:text-xs xxs:text-sm sm:text-sm md:text-sm lg:text-sm xl:text-base xxl:text-base">
+          Select a vehicle make to view {partName} availability and compatibility options.
+        </p>
 
-        <ul className="grid grid-cols-6 md:grid-cols-5 xs:grid-cols-2 xxs:grid-cols-3 sm:grid-cols-3 xs:gap-2 xxs:gap-2 sm:gap-2 gap-4 my-10">
-          {makedatas
-            .filter(p => !excludedMakes.includes(p.make))
-            .map((p, i) => (
-              <li key={i} className="list-none">
+        <ul className="mt-5 grid s:grid-cols-1 xs:grid-cols-2 xxs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 xxl:grid-cols-6 s:gap-2 gap-3">
+          {makesList.map((makeItem, idx) => {
+            const makeName = String(makeItem.make).trim();
+            const logoSrc = makeItem.img
+              ? `/img/car-logos/${makeItem.img}`
+              : '/img/car-spare-parts.png';
+
+            return (
+              <li key={makeItem.id ?? `${makeName}-${idx}`}>
                 <Link
-                  href="/search-by-make/[make]/parts/[parts]"
-                  as={`/search-by-make/${p.make}/parts/${partsData.parts}`}
-                  title={`${p.make} ${decodeURIComponent(parts)}`}
-                  target='_blank'
-                  className="flex flex-col items-center justify-center border hover:border-blue-600 p-3 rounded-sm bg-white"
+                  href={`/search-by-make/${encodeURIComponent(makeName)}/parts/${encodedPart}`}
+                  title={`${makeName} ${partName} in UAE`}
+                  className="group flex h-full flex-col items-center justify-between rounded-lg border border-slate-200 bg-slate-50/50 text-center transition hover:border-blue-600 hover:bg-blue-50/50 s:p-2 p-3"
                 >
                   <Image
-                    alt={`${p.make} parts`}
-                    src={`/img/car-logos/${p.img}`}
-                    height={90}
-                    width={90}
-                    className="object-contain"
-                    priority
+                    src={logoSrc}
+                    alt={`${makeName} logo`}
+                    width={72}
+                    height={72}
+                    className="object-contain s:h-10 s:w-10 xs:h-12 xs:w-12 h-14 w-14"
                   />
-                  <span className={`mt-2 px-3 py-1 text-sm xl:text-lg xxl:text-lg md:text-lg lg:text-base font-medium font-sans rounded-sm text-center w-max ${firaSans.className}`}>
-                    <span className='text-blue-500'>{p.make}</span> {decodeURIComponent(parts)}
+                  <span
+                    className={`mt-2 font-semibold text-slate-800 group-hover:text-blue-700 s:text-[11px] xs:text-xs xxs:text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm xxl:text-base ${firaSans.className}`}
+                  >
+                    <span className="text-blue-600">{makeName}</span> {partName}
                   </span>
                 </Link>
               </li>
-            ))
-          }
+            );
+          })}
         </ul>
       </section>
-      <TenEntries />
-      <Counter />
-      <section>
-        <h3 className="text-black text-4xl text-center md:text-2xl lg:text-2xl font-bold xs:text-xl xxs:text-2xl pt-10">
-          Search{' '}
-          <span className="text-blue-500">
-            {decodeURIComponent(partsData.parts)}{' '}
-          </span>
-          parts in UAE
-        </h3>
-        <ul className="grid grid-cols-5 md:grid-cols-5 lg:grid-cols-7 md:mx-4 sm:mx-3 xs:grid xs:grid-cols-2 sm:grid sm:grid-cols-6 xxs:grid xxs:grid-cols-2 s:grid s:grid-cols-2 gap-1 xs:mx-4 s:mx-4 xxs:mx-4 md:ml-11 my-10 mx-10">
-          {staticcity.map((post, i) => (
-            <li key={i}>
+
+      {/* 2. Search part in location */}
+      <section
+        id="by-location"
+        aria-labelledby="heading-by-location"
+        className="rounded-xl border border-slate-200 bg-white shadow-sm s:mt-6 mt-10 s:p-3 xs:p-4 xxs:p-5 sm:p-6 md:p-7 lg:p-8 xl:p-8 xxl:p-10"
+      >
+        <h2
+          id="heading-by-location"
+          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair_display.className}`}
+        >
+          {partName} Availability by UAE City &amp; Area
+        </h2>
+        <p className="mt-1.5 text-slate-600 s:text-xs xs:text-xs xxs:text-sm sm:text-sm md:text-sm lg:text-sm xl:text-base xxl:text-base">
+          Explore {partName} sourcing and delivery coverage across major Emirates and auto hubs.
+        </p>
+
+        <ul className="mt-5 grid s:grid-cols-1 xs:grid-cols-2 xxs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-4 xxl:grid-cols-4 s:gap-2 gap-3">
+          {locationsList.map((city, idx) => (
+            <li key={`${city}-${idx}`}>
               <Link
-                href="/search-by-cities-in-uae/[city]"
-                as={'/search-by-cities-in-uae/' + post}
-                title={
-                  decodeURIComponent(partsData.parts) + ' in ' + post
-                }
+                href={`/search-by-cities-in-uae/${encodeURIComponent(city)}`}
+                title={`${partName} in ${city}`}
+                className={`flex h-full items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 text-center font-semibold text-slate-800 transition hover:border-blue-600 hover:bg-blue-50/60 hover:text-blue-700 s:px-2 s:py-2 s:text-[11px] xs:px-2.5 xs:py-2.5 xs:text-xs xxs:text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm xxl:text-base px-3 py-3 text-sm ${firaSans.className}`}
               >
-                <div className={`border h-full text-sm xl:text-2xl xxl:text-2xl font-medium font-sans rounded-sm text-center hover:border-blue-600 py-3 bg-gray-100 rounded-sm ${firaSans.className}`}>
-                  {decodeURIComponent(partsData.parts)} in <span className='text-blue-500'>{post}</span>
-                </div>
+                <span>
+                  {partName} in <span className="text-blue-600">{city}</span>
+                </span>
               </Link>
             </li>
           ))}
         </ul>
+
+        <div className="mt-6 overflow-hidden rounded-lg border border-slate-200">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3722504.3860201286!2d51.71183150969869!3d24.337497293019872!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e5e48dfb1ab12bd%3A0x33d32f56c0080aa7!2sUnited%20Arab%20Emirates!5e0!3m2!1sen!2sin!4v1641654109734!5m2!1sen!2sin"
+            title={`${partName} sourcing map across the United Arab Emirates`}
+            width="100%"
+            className="block w-full border-0 s:h-52 xs:h-60 xxs:h-64 sm:h-72 md:h-80 lg:h-80 xl:h-96 xxl:h-96"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
       </section>
-    </div>
+
+      {/* Recent Inquiries & Metrics */}
+      <div className="s:mt-6 mt-10 s:space-y-6 space-y-8">
+        <TenEntries />
+        <Counter />
+      </div>
+
+      {/* 3. Search other parts */}
+      <section
+        id="other-parts"
+        aria-labelledby="heading-other-parts"
+        className="rounded-xl border border-slate-200 bg-white shadow-sm s:mt-6 mt-10 s:p-3 xs:p-4 xxs:p-5 sm:p-6 md:p-7 lg:p-8 xl:p-8 xxl:p-10"
+      >
+        <h2
+          id="heading-other-parts"
+          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair_display.className}`}
+        >
+          Other Auto Spare Parts Available in the UAE
+        </h2>
+        <p className="mt-1.5 text-slate-600 s:text-xs xs:text-xs xxs:text-sm sm:text-sm md:text-sm lg:text-sm xl:text-base xxl:text-base">
+          Need additional components alongside {partName}? Browse other auto spare parts below.
+        </p>
+
+        <ul className="mt-5 grid s:grid-cols-1 xs:grid-cols-2 xxs:grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 xxl:grid-cols-5 s:gap-2 gap-2.5">
+          {partsposts.map((post, idx) => {
+            const label = String(post?.parts || '').trim();
+            if (!label) return null;
+
+            const isAvailable = selectedParts.includes(label);
+            const href = isAvailable
+              ? `/search-by-part-name/${encodeURIComponent(label)}`
+              : '/get-in-touch';
+
+            return (
+              <li key={post.id ?? `${label}-${idx}`}>
+                <Link
+                  href={href}
+                  title={`${label} spare parts price in UAE`}
+                  className="flex h-full items-center justify-center rounded-lg border border-slate-200 bg-slate-50/70 text-center font-medium text-slate-800 transition hover:border-blue-600 hover:bg-blue-50/60 hover:text-blue-700 s:px-2 s:py-2 s:text-[11px] xs:px-2.5 xs:py-2 xs:text-xs xxs:text-xs sm:text-sm md:text-sm lg:text-sm xl:text-sm xxl:text-base px-3 py-2.5 text-sm"
+                >
+                  <span>{label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </main>
   );
 }

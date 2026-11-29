@@ -273,7 +273,7 @@ export default function MakePage({ params, searchParams = {} }) {
           <li aria-hidden="true">/</li>
           <li><Link href="/search-by-make" className="hover:text-blue-600 hover:underline">Car Makes</Link></li>
           <li aria-hidden="true">/</li>
-          <li aria-current="page" className="font-medium text-gray-900">{make}</li>
+          <li aria-current="page" className="font-medium text-gray-900 hover:text-blue-600 hover:underline"><Link href={`/search-by-make/${make}`}>{make}</Link></li>
         </ol>
       </nav>
 
@@ -426,7 +426,7 @@ export default function MakePage({ params, searchParams = {} }) {
         </ul>
       </section>
 
-      <TenEntries />
+      <TenEntries make={make} />
       <PartsAccordion make={make} />
 
       {/* Why us */}
