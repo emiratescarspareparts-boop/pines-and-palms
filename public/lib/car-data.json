@@ -10034,7 +10034,7 @@
     "make": "Toyota",
     "img": "toyota.webp",
     "model": "Prius",
-    "seo": false
+    "seo": true
   },
   {
     "id": 3464,

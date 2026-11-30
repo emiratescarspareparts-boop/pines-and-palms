@@ -446,7 +446,6 @@ Disallow: /search-by-make/Mazda/B2500/*
 Disallow: /search-by-make/Mitsubishi/Lancer/*
 Disallow: /search-by-make/Pontiac/Aztek/*
 Disallow: /search-by-make/Suzuki/XL-7/*
-Disallow: /search-by-make/Toyota/Prius/*
 Disallow: /search-by-make/Toyota/Sequoia/*
 Disallow: /search-by-make/Acura/RSX/*
 Disallow: /search-by-make/BMW/745/*
@@ -3493,7 +3492,6 @@ Allow: /search-by-make/Mazda/B2500$
 Allow: /search-by-make/Mitsubishi/Lancer$
 Allow: /search-by-make/Pontiac/Aztek$
 Allow: /search-by-make/Suzuki/XL-7$
-Allow: /search-by-make/Toyota/Prius$
 Allow: /search-by-make/Toyota/Sequoia$
 Allow: /search-by-make/Acura/RSX$
 Allow: /search-by-make/BMW/745$
