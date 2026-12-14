@@ -469,7 +469,7 @@ export default function SubcategoryPage({ params }) {
                         model={model}
                         subcategory={subcategory}
                         products={productMatches}
-                        allProducts={productMatches}
+                        formsData={modelsform}
                     />
                 </section>
             )}

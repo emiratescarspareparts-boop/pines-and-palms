@@ -1,16 +1,36 @@
 import { google } from 'googleapis';
-const sheets = google.sheets('v4');
 import nodemailer from 'nodemailer';
 
+const sheets = google.sheets('v4');
+
+const escapeHtml = (str = '') =>
+  String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const cleanWhatsAppPhone = (phone = '') => {
+  let digits = String(phone).replace(/\D/g, '');
+  if (digits.startsWith('05') && digits.length === 10) {
+    digits = '971' + digits.slice(1);
+  }
+  return digits;
+};
+
 async function handler(req, res) {
-  if (req.method === 'POST') {
+  if (req.method !== 'POST') {
+    return res.status(405).json({ message: 'Method not allowed' });
+  }
+
+  try {
     const scopes = ['https://www.googleapis.com/auth/spreadsheets'];
     const jwt = new google.auth.JWT(
       process.env.EMIRATES_CAR_CLIENT_EMAIL,
       null,
       process.env.EMIRATES_CAR_FORMS_PRIVATE_KEY.replace(/\\n/g, '\n'),
       scopes,
-      null,
+      null
     );
 
     const readData = await sheets.spreadsheets.values.get({
@@ -21,51 +41,73 @@ async function handler(req, res) {
 
     const today = new Date();
     const thisYear = today.getFullYear();
-    const RefNo =
-      thisYear.toString().substring(2) +
-      '000' +
-      (readData.data.values.length + 1);
-    const Timestamp = req.body.Timestamp;
-    const name = req.body.name;
-    const brand = req.body.brand;
-    const contact = req.body.contact;
-    const description = 'Ref: ' + RefNo + '\n' + req.body.description;
-    const partList = req.body.partList;
-    const email = req.body.email;
-    const year = req.body.year;
-    const model = req.body.model;
-    const address = req.body.address;
-    const condition = req.body.condition || '';
-    const timing = req.body.timing || '';
-    const page = req.body.page;
-    const WApp = null;
-    const SCnfD = null;
-    const Y = null;
-    const N = null;
-    const Q = null;
-    const Follow = null;
-    const S = null;
+    const rowCount = readData.data.values?.length || 0;
+    const RefNo = thisYear.toString().substring(2) + '000' + (rowCount + 1);
 
+    const {
+      Timestamp,
+      name = '',
+      brand = '',
+      contact = '',
+      partList = '',
+      email = '',
+      year = '',
+      model = '',
+      address = '',
+      condition = '',
+      timing = '',
+      page = '',
+    } = req.body;
 
-    let messageURIOne =
-      encodeURI(description) + '\n' + encodeURI(page) +
-      '%0AWe%20received%20your%20enquiry%20for%20car%20auto%20parts%20for%20above%20vehicle';
+    const description = `Ref: ${RefNo}\n${req.body.description || ''}`;
+    const waPhone = cleanWhatsAppPhone(contact);
 
-    const wap = `https://api.whatsapp.com/send?phone=${contact}&text=${encodeURI(
-      description,
-    )}`
+    // Properly encoded WhatsApp links using encodeURIComponent
+    const wapShort = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(
+      description
+    )}`;
 
-    fetch(
-      `https://api.telegram.org/bot${process.env.TELEGRAM_BOT
-      }/sendMessage?chat_id=${process.env.CHAT_ID}&text=${messageURIOne +
-      '\n' + wap + '\n' +
-      'https://api.whatsapp.com/send?phone=' +
-      contact +
-      '&text=' +
-      messageURIOne
-      }`,
-    );
+    const fullReplyText = `${description}\n${page}\nWe received your enquiry for car auto parts for the above vehicle.`;
+    const wapFull = `https://api.whatsapp.com/send?phone=${waPhone}&text=${encodeURIComponent(
+      fullReplyText
+    )}`;
 
+    // 1. Send Telegram notification via POST (prevents '&text=' from splitting the URL)
+    if (process.env.TELEGRAM_BOT && process.env.CHAT_ID) {
+      const telegramHtml = [
+        `🚗 <b>New Auto Parts Inquiry — Ref: ${escapeHtml(RefNo)}</b>`,
+        ``,
+        `<b>Vehicle:</b> ${escapeHtml(`${year} ${brand} ${model}`.trim())}`,
+        `<b>Parts:</b> ${escapeHtml(partList)}`,
+        condition ? `<b>Condition:</b> ${escapeHtml(condition)}` : null,
+        timing ? `<b>Timing:</b> ${escapeHtml(timing)}` : null,
+        name ? `<b>Name:</b> ${escapeHtml(name)}` : null,
+        `<b>Contact:</b> ${escapeHtml(contact)}`,
+        address ? `<b>Location:</b> ${escapeHtml(address)}` : null,
+        page ? `<b>Page:</b> ${escapeHtml(page)}` : null,
+        ``,
+        `💬 <a href="${wapShort}">WhatsApp (Quick Ref)</a>`,
+        `💬 <a href="${wapFull}">WhatsApp (Full Inquiry Reply)</a>`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
+      await fetch(
+        `https://api.telegram.org/bot${process.env.TELEGRAM_BOT}/sendMessage`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: process.env.CHAT_ID,
+            text: telegramHtml,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+        }
+      );
+    }
+
+    // 2. Admin Email
     const transporter = nodemailer.createTransport({
       service: 'Gmail',
       auth: {
@@ -74,34 +116,15 @@ async function handler(req, res) {
       },
     });
 
-    var details = `${RefNo +
-      '\n' +
-      'We received an inquiry for ' +
-      '\n' +
-      description +
-      'Do you still require it?'
-      }`;
-    var detailEncode = encodeURI(details);
-
-    // Prepare email message
     const mailOptions = {
       from: 'emiratesautomobileparts@gmail.com',
       to: 'haksinterlance@gmail.com',
-      subject: `${year + ' ' + brand + ' ' + model + ' ' + address + ' Order Received'
-        }`,
-      text: `${Timestamp +
-        '\n' +
-        RefNo +
-        '\n' +
-        description +
-        '\n' +
-        `https://api.whatsapp.com/send?phone=${contact}&text=${encodeURI(
-          description,
-        )}`
-        }`,
+      subject: `${year} ${brand} ${model} ${address} Order Received`,
+      text: `${Timestamp}\nRefNo: ${RefNo}\n${description}\nContact: ${contact}\nReply on WhatsApp: ${wapShort}`,
     };
     await transporter.sendMail(mailOptions);
 
+    // 3. Append to Google Sheets
     const response = await sheets.spreadsheets.values.append({
       spreadsheetId: process.env.EMIRATES_CAR_DATABASE_ID,
       range: 'emirates-car-sheet',
@@ -123,44 +146,25 @@ async function handler(req, res) {
             condition,
             timing,
             page,
-            WApp,
-            SCnfD,
-            Y,
-            N,
-            Q,
-            Follow,
-            S
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
           ],
         ],
       },
     });
-    const data = JSON.stringify(response);
 
-
-    const transporterCus = nodemailer.createTransport({
-      service: 'Gmail',
-      auth: {
-        user: 'emiratesautomobileparts@gmail.com',
-        pass: process.env.PASSKEY,
-      },
-    });
-
-    var details = `${RefNo +
-      '\n' +
-      'We received an inquiry for ' +
-      '\n' +
-      description +
-      'Do you still require it?'
-      }`;
-    var detailEncode = encodeURI(details);
-
-    // Prepare email message
-    const mailOptionsCus = {
-      from: 'emiratesautomobileparts@gmail.com',
-      to: email,
-      subject: `EMIRATESCAR ${year} ${brand} ${model} ${address}`,
-      text:
-        `We have received the following inquiry:
+    // 4. Customer Confirmation Email
+    if (email) {
+      const mailOptionsCus = {
+        from: 'emiratesautomobileparts@gmail.com',
+        to: email,
+        subject: `EMIRATESCAR ${year} ${brand} ${model} ${address}`,
+        text: `We have received the following inquiry:
 
 ${Timestamp}
 ${RefNo}
@@ -170,16 +174,24 @@ We will get back to you through WhatsApp based on stock availability.
 
 Regards,
 EMIRATESCAR
-https://www.emirates-car.com
-`
-    };
+https://www.emirates-car.com`,
+      };
+      await transporterCusSafeSend(transporter, mailOptionsCus);
+    }
 
-
-    await transporterCus.sendMail(mailOptionsCus)
     res.setHeader('X-Robots-Tag', 'noindex');
-    res.status(201).json(data);
-  } else {
-    res.status(200).json({ message: 'error' });
+    return res.status(201).json(JSON.stringify(response));
+  } catch (error) {
+    console.error('Inquiry handler error:', error);
+    return res.status(500).json({ message: 'Internal server error' });
+  }
+}
+
+async function transporterCusSafeSend(transporter, mailOptions) {
+  try {
+    await transporter.sendMail(mailOptions);
+  } catch (err) {
+    console.error('Customer email failed:', err);
   }
 }
 

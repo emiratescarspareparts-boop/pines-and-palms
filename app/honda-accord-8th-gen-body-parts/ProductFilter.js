@@ -1,33 +1,42 @@
-"use client"
-import Image from 'next/image';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation'
-import React, { useState } from 'react'
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
-import { Menu, X } from 'lucide-react';
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Fira_Sans, Playfair_Display } from "next/font/google";
+import { Menu, X } from "lucide-react";
+import { PartInquiryModal } from "../../components/PartInquiryForm";
 
 const playfair_display = Playfair_Display({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
+    subsets: ["latin"],
+    display: "swap",
+    variable: "--font-playfair-display",
 });
 
 const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
+    weight: ["400", "700"],
+    subsets: ["latin"],
+    display: "swap",
+    variable: "--font-fira-sans",
 });
 
-
-export default function ProductFilter({ make, model, products, allProducts, searchParams }) {
+export default function ProductFilter({
+    make,
+    model,
+    products = [],
+    allProducts = [],
+    searchParams = {},
+}) {
     const router = useRouter();
     const [localQuery, setLocalQuery] = useState(searchParams.search || "");
-    const [suggestions, setSuggestions] = useState([])
-    const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+    const [suggestions, setSuggestions] = useState([]);
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false);
     const [categoryQuery, setCategoryQuery] = useState("");
     const [engineQuery, setEngineQuery] = useState("");
     const [compatQuery, setCompatQuery] = useState("");
+    const [showAll, setShowAll] = useState(false);
+    const [selectedRow, setSelectedRow] = useState(null);
+
+    const sourceList = products.length > 0 ? products : allProducts;
 
     // Selected filters from URL
     const selectedCategories = Array.isArray(searchParams["categories"])
@@ -48,47 +57,84 @@ export default function ProductFilter({ make, model, products, allProducts, sear
             ? [searchParams["compatibility"]]
             : [];
 
-    // Build options
-    const categories = [...new Set(allProducts.map(item => item.category))];
-    const engines = [...new Set(allProducts.flatMap(item => item.engine || []))];
-    const compatibilities = [
-        ...new Set(
-            allProducts.flatMap(item =>
-                item.compatibility.map(c =>
-                    typeof c === "string"
-                        ? c
-                        : `${c.make} ${c.model ?? " "} ${c.years ? `(${c.years})` : " "}`
-                )
-            )
-        ),
-    ];
+    // Build filter sidebar options
+    const categories = useMemo(
+        () => [...new Set(sourceList.map((item) => item.category).filter(Boolean))],
+        [sourceList]
+    );
 
-    const filteredCategories = categories.filter(cat =>
+    const engines = useMemo(
+        () => [...new Set(sourceList.flatMap((item) => item.engine || []).filter(Boolean))],
+        [sourceList]
+    );
+
+    const compatibilities = useMemo(
+        () => [
+            ...new Set(
+                sourceList.flatMap((item) =>
+                    (item.compatibility || []).map((c) =>
+                        typeof c === "string"
+                            ? c
+                            : `${c.make || ""} ${c.model || ""} ${c.years ? `(${c.years})` : ""}`.trim()
+                    )
+                ).filter(Boolean)
+            ),
+        ],
+        [sourceList]
+    );
+
+    const filteredCategories = categories.filter((cat) =>
         cat.toLowerCase().includes(categoryQuery.toLowerCase())
     );
 
-    const filteredEngines = engines.filter(eng =>
+    const filteredEngines = engines.filter((eng) =>
         eng.toLowerCase().includes(engineQuery.toLowerCase())
     );
 
-    const filteredCompatibilities = compatibilities.filter(comp =>
+    const filteredCompatibilities = compatibilities.filter((comp) =>
         comp.toLowerCase().includes(compatQuery.toLowerCase())
     );
+
+    const updateURLAndFilter = (searchValue) => {
+        const params = new URLSearchParams();
+        if (searchValue && searchValue.trim()) {
+            params.set("search", searchValue.trim());
+        }
+        selectedCategories.forEach((c) => params.append("categories", c));
+        selectedEngines.forEach((e) => params.append("engine", e));
+        selectedCompat.forEach((cp) => params.append("compatibility", cp));
+
+        setSuggestions([]);
+        setShowAll(false);
+        const queryString = params.toString();
+        router.push(queryString ? `?${queryString}#filter` : "#filter", { scroll: false });
+    };
 
     const handleSearchChange = (e) => {
         const value = e.target.value;
         setLocalQuery(value);
+        setShowAll(false);
 
-        if (!value.trim()) return setSuggestions([]);
+        if (!value.trim()) {
+            setSuggestions([]);
+            return;
+        }
+
         const q = value.toLowerCase();
-        const matches = allProducts
-            .filter(p =>
-                p.partname.toLowerCase().includes(q) ||
-                p.partnumber.toLowerCase().includes(q) ||
-                p.engine?.some(e => e.toLowerCase().includes(q)) ||
-                p.compatibility?.some(c =>
-                    `${c.make} ${c.model} ${c.years ?? ""}`.toLowerCase().includes(q))
-            ).slice(0, 6);
+        const matches = sourceList
+            .filter(
+                (p) =>
+                    (p.partname || "").toLowerCase().includes(q) ||
+                    String(p.partnumber || "").toLowerCase().includes(q) ||
+                    (p.engine || []).some((eng) => eng.toLowerCase().includes(q)) ||
+                    (p.compatibility || []).some((c) =>
+                        `${c.make || ""} ${c.model || ""} ${c.years ?? ""}`
+                            .toLowerCase()
+                            .includes(q)
+                    )
+            )
+            .slice(0, 6);
+
         setSuggestions(matches);
     };
 
@@ -99,20 +145,80 @@ export default function ProductFilter({ make, model, products, allProducts, sear
         }
     };
 
-    const toggleDrawer = () => setIsDrawerOpen(!isDrawerOpen);
+    const toggleDrawer = () => setIsDrawerOpen((prev) => !prev);
+
+    const getProductCompatibility = (product) => {
+        if (!Array.isArray(product.compatibility)) return "";
+        return product.compatibility
+            .map((c) =>
+                typeof c === "string"
+                    ? c
+                    : `${c.make || ""} ${c.model || ""} ${c.years ? `(${c.years})` : ""}`.trim()
+            )
+            .filter(Boolean)
+            .join(", ");
+    };
+
+    const filteredProducts = useMemo(() => {
+        const q = localQuery.trim().toLowerCase();
+
+        return sourceList.filter((product) => {
+            if (selectedCategories.length > 0 && !selectedCategories.includes(product.category)) {
+                return false;
+            }
+
+            if (selectedEngines.length > 0) {
+                const prodEngines = product.engine || [];
+                const hasEngine = selectedEngines.some((eng) => prodEngines.includes(eng));
+                if (!hasEngine) return false;
+            }
+
+            if (selectedCompat.length > 0) {
+                const prodCompatLabels = (product.compatibility || []).map((c) =>
+                    typeof c === "string"
+                        ? c
+                        : `${c.make || ""} ${c.model || ""} ${c.years ? `(${c.years})` : ""}`.trim()
+                );
+                const hasCompat = selectedCompat.some((sc) => prodCompatLabels.includes(sc));
+                if (!hasCompat) return false;
+            }
+
+            if (!q) return true;
+
+            const partName = (product.partname || "").toLowerCase();
+            const partNumber = String(product.partnumber || "").toLowerCase();
+            const brand = (product.item_specifics?.Brand || product.brand || "").toLowerCase();
+            const compatText = getProductCompatibility(product).toLowerCase();
+            const engineText = (product.engine || []).join(" ").toLowerCase();
+
+            return (
+                partName.includes(q) ||
+                partNumber.includes(q) ||
+                brand.includes(q) ||
+                compatText.includes(q) ||
+                engineText.includes(q)
+            );
+        });
+    }, [sourceList, selectedCategories, selectedEngines, selectedCompat, localQuery]);
+
+    const isFiltering =
+        localQuery.trim() !== "" ||
+        selectedCategories.length > 0 ||
+        selectedEngines.length > 0 ||
+        selectedCompat.length > 0;
 
     return (
         <div>
-            {/* Search Bar */}
-            <div id="filter" className="sticky top-0 bg-white z-50 py-4 shadow-sm">
+            {/* Sticky Search Bar */}
+            <div id="filter" className="sticky top-0 bg-white z-40 py-4 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="flex items-center relative w-full max-w-3xl mx-auto">
-
-                        {/* Mobile Menu Button (only shows on small screens) */}
+                        {/* Mobile Filter Drawer Button */}
                         <button
+                            type="button"
                             onClick={toggleDrawer}
-                            className="mr-2 px-2 py-2 bg-blue-900 text-white rounded-full 
-                   block md:hidden lg:hidden xl:hidden xxl:hidden"
+                            aria-label="Toggle filters"
+                            className="mr-2 px-2 py-2 bg-blue-900 text-white rounded-full block md:hidden"
                         >
                             {isDrawerOpen ? <X /> : <Menu />}
                         </button>
@@ -120,11 +226,11 @@ export default function ProductFilter({ make, model, products, allProducts, sear
                         {/* Search Input */}
                         <input
                             type="text"
-                            placeholder={`Search ${make} parts by partname, partnumber, engine, compatibility...`}
+                            placeholder={`Search ${make || ""} ${model || ""} parts by name, OEM #, engine, compatibility...`.trim()}
                             value={localQuery}
                             onChange={handleSearchChange}
                             onKeyDown={handleKeyDown}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-full shadow-sm text-sm"
+                            className="w-full px-4 py-2 border border-gray-300 rounded-full shadow-sm text-sm focus:outline-none focus:border-blue-600"
                         />
 
                         {/* Suggestions Dropdown */}
@@ -134,10 +240,15 @@ export default function ProductFilter({ make, model, products, allProducts, sear
                                     <li
                                         key={s.id}
                                         className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm"
-                                        onClick={() => updateURLAndFilter(s.partname)}
+                                        onClick={() => {
+                                            setLocalQuery(s.partname);
+                                            updateURLAndFilter(s.partname);
+                                        }}
                                     >
                                         {s.partname}{" "}
-                                        <span className="text-gray-500">({s.partnumber})</span>
+                                        {s.partnumber && (
+                                            <span className="text-gray-500">({s.partnumber})</span>
+                                        )}
                                     </li>
                                 ))}
                             </ul>
@@ -146,50 +257,59 @@ export default function ProductFilter({ make, model, products, allProducts, sear
                 </div>
             </div>
 
-
-            {/**Filter aside bar*/}
-            <div className="max-w-7xl mx-auto px-4">
-                <div className="lg:grid lg:grid-cols-[20rem_1fr] xl:grid xl:grid-cols-[24rem_1fr] xxl:grid xxl:grid-cols-[28rem_1fr] md:grid md:grid-cols-[16rem_1fr] gap-6 xl:gap-4 xxl:gap-4 lg:gap-4">
+            {/* Filter Sidebar + Results Table */}
+            <div className="max-w-7xl mx-auto px-4 mt-4">
+                <div className="lg:grid lg:grid-cols-[20rem_1fr] md:grid md:grid-cols-[16rem_1fr] gap-6">
                     <aside
-                        className={`fixed top-0 left-0 h-full lg:w-80 xl:w-96 xxl:w-auto md:w-64 bg-white shadow-lg p-4 z-50
-      transform ${isDrawerOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 lg:sticky lg:translate-x-0 lg:shadow-none lg:block lg:h-auto
-       lg:top-4 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:z-auto xl:sticky xl:translate-x-0 xl:shadow-none xl:block xl:h-auto
-       xl:top-4 xl:max-h-[calc(100vh-4rem)] xl:overflow-y-auto xl:z-auto xxl:sticky xxl:translate-x-0 xxl:shadow-none xxl:block xxl:h-auto
-       xxl:top-4 xxl:max-h-[calc(100vh-4rem)] xxl:overflow-y-auto xxl:z-auto md:sticky md:translate-x-0 md:shadow-none md:block md:h-auto
-       md:top-4 md:max-h-[calc(100vh-4rem)] md:overflow-y-auto md:z-auto`}
+                        className={`fixed top-0 left-0 h-full w-72 md:w-64 lg:w-80 bg-white shadow-lg p-4 z-50
+                        transform ${isDrawerOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300
+                        md:sticky md:translate-x-0 md:shadow-none md:block md:h-auto md:top-16 md:max-h-[calc(100vh-5rem)] md:overflow-y-auto md:z-auto`}
                     >
-                        <div className="lg:hidden xl:hidden xxl:hidden md:hidden flex justify-end p-4">
+                        <div className="md:hidden flex justify-end mb-2">
                             <button
+                                type="button"
                                 onClick={toggleDrawer}
+                                aria-label="Close filters"
                                 className="px-2 py-2 bg-blue-900 text-white rounded-full"
                             >
-                                {isDrawerOpen ? <X /> : <Menu />}
+                                <X />
                             </button>
                         </div>
-                        <form method="get" >
-                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>Category</h4>
+
+                        <form method="get">
+                            {localQuery && (
+                                <input type="hidden" name="search" value={localQuery} />
+                            )}
+
+                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                Category
+                            </h4>
                             <input
-                                type='text'
-                                placeholder='Search Categories...'
+                                type="text"
+                                placeholder="Search Categories..."
                                 value={categoryQuery}
                                 onChange={(e) => setCategoryQuery(e.target.value)}
                                 className="w-full mb-2 px-3 py-2 border border-gray-300 rounded-md text-sm"
                             />
-                            {filteredCategories.map(cat => (
-                                <label key={cat} className={`block ${firaSans.className}`}>
-                                    <input
-                                        type="checkbox"
-                                        name="categories"
-                                        value={cat}
-                                        defaultChecked={selectedCategories.includes(cat)}
-                                        className="mr-2"
-                                    />
-                                    {cat}
-                                </label>
-                            ))}
-                            <hr className='mt-5' />
+                            <div className="max-h-48 overflow-y-auto space-y-1">
+                                {filteredCategories.map((cat) => (
+                                    <label key={cat} className={`block text-sm ${firaSans.className}`}>
+                                        <input
+                                            type="checkbox"
+                                            name="categories"
+                                            value={cat}
+                                            defaultChecked={selectedCategories.includes(cat)}
+                                            className="mr-2"
+                                        />
+                                        {cat}
+                                    </label>
+                                ))}
+                            </div>
+                            <hr className="mt-4" />
 
-                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>Engine</h4>
+                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                Engine
+                            </h4>
                             <input
                                 type="text"
                                 placeholder="Search engines..."
@@ -197,21 +317,25 @@ export default function ProductFilter({ make, model, products, allProducts, sear
                                 onChange={(e) => setEngineQuery(e.target.value)}
                                 className="w-full mb-2 px-3 py-2 border border-gray-300 rounded-md text-sm"
                             />
-                            {filteredEngines.map(eng => (
-                                <label key={eng} className={`block ${firaSans.className}`}>
-                                    <input
-                                        type="checkbox"
-                                        name="engine"
-                                        value={eng}
-                                        defaultChecked={selectedEngines.includes(eng)}
-                                        className="mr-2"
-                                    />
-                                    {eng}
-                                </label>
-                            ))}
-                            <hr className='mt-5' />
+                            <div className="max-h-48 overflow-y-auto space-y-1">
+                                {filteredEngines.map((eng) => (
+                                    <label key={eng} className={`block text-sm ${firaSans.className}`}>
+                                        <input
+                                            type="checkbox"
+                                            name="engine"
+                                            value={eng}
+                                            defaultChecked={selectedEngines.includes(eng)}
+                                            className="mr-2"
+                                        />
+                                        {eng}
+                                    </label>
+                                ))}
+                            </div>
+                            <hr className="mt-4" />
 
-                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>Compatibility</h4>
+                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                Compatibility
+                            </h4>
                             <input
                                 type="text"
                                 placeholder="Search compatibility..."
@@ -219,80 +343,197 @@ export default function ProductFilter({ make, model, products, allProducts, sear
                                 onChange={(e) => setCompatQuery(e.target.value)}
                                 className="w-full mb-2 px-3 py-2 border border-gray-300 rounded-md text-sm"
                             />
-                            {filteredCompatibilities.map((comp, idx) => (
-                                <label key={idx} className={`block ${firaSans.className}`}>
-                                    <input
-                                        type="checkbox"
-                                        name="compatibility"
-                                        value={comp}
-                                        defaultChecked={selectedCompat.includes(comp)}
-                                        className="mr-2"
-                                    />
-                                    {comp}
-                                </label>
-                            ))}
-                            <hr className='mt-5' />
+                            <div className="max-h-48 overflow-y-auto space-y-1">
+                                {filteredCompatibilities.map((comp, idx) => (
+                                    <label key={idx} className={`block text-sm ${firaSans.className}`}>
+                                        <input
+                                            type="checkbox"
+                                            name="compatibility"
+                                            value={comp}
+                                            defaultChecked={selectedCompat.includes(comp)}
+                                            className="mr-2"
+                                        />
+                                        {comp}
+                                    </label>
+                                ))}
+                            </div>
+                            <hr className="mt-4" />
 
                             <button
                                 type="submit"
-                                className="mt-4 w-full bg-blue-600 text-white py-2 rounded"
+                                className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition-colors"
                             >
                                 Apply Filters
                             </button>
                         </form>
                     </aside>
 
-                    {/* Results Grid */}
-                    <section className="lg:ml-0">
-                        <h2 className={`text-4xl md:text-3xl lg:text-3xl xs:text-2xl xxs:text-2xl font-bold mb-4 ${playfair_display.className}`}>All <span className='text-blue-600'>{make} {model}</span> items</h2>
-                        <p>{allProducts.length} Results</p>
-
-                        <div className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xxl:grid-cols-3 sm:grid-cols-2 xs:grid-cols-1 xxs:grid-cols-1 s:grid-cols-1 gap-6">
-                            {products.length > 0 ? (
-                                products.map(product => {
-                                    const compat = product.compatibility.find(
-                                        c =>
-                                            c.make.toLowerCase() === make.toLowerCase() &&
-                                            c.model.toLowerCase() === model.toLowerCase()
-                                    );
-
-                                    const slug = `${product.partname}-${make}-${model}${compat?.years ? `-${compat.years}` : ""
-                                        }-${product.partnumber}-${product.id}`;
-
-                                    return (
-                                        <div
-                                            key={product.id}
-                                            className="flex flex-col border rounded-lg overflow-hidden hover:shadow-md transition-shadow"
-                                        >
-                                            <Link
-                                                href={`/search-by-make/${make}/${model}/${product.category}/${encodeURIComponent(slug)}`}
-                                                className="flex flex-col h-full" target='_blank' rel='noopener noreferrer'
-                                            >
-                                                <div className="relative w-full aspect-square">
-                                                    <Image
-                                                        src={product.image}
-                                                        alt={product.partname}
-                                                        fill
-                                                        className="object-contain"
-                                                    />
-                                                </div>
-                                                <div className="p-3">
-                                                    <h2 className={`line-clamp-2 ${firaSans.className}`}>{product.partname} {compatibilities.slice(0, 2)}</h2>
-                                                    <p className="text-sm text-gray-600">Part #: {product.partnumber}</p>
-                                                </div>
-                                            </Link>
-                                        </div>
-                                    );
-                                })
-                            ) : (
-                                <p className="col-span-full text-center text-gray-600">
-                                    No {make} products found for "{localQuery}"
+                    {/* Results Table — All rows rendered in SSR HTML; rows >= 20 toggled via CSS hidden class */}
+                    <section className={`lg:ml-0 ${firaSans.className}`}>
+                        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-4">
+                            <div>
+                                <h2
+                                    className={`text-3xl md:text-2xl font-bold ${playfair_display.className}`}
+                                >
+                                    All{" "}
+                                    <span className="text-blue-600">
+                                        {[make, model].filter(Boolean).join(" ") || "Auto"}
+                                    </span>{" "}
+                                    Parts
+                                </h2>
+                                <p className="text-sm text-gray-600 mt-1">
+                                    {filteredProducts.length} Results
                                 </p>
-                            )}
+                            </div>
                         </div>
+
+                        <div className="overflow-x-auto border border-gray-200 rounded-md bg-white shadow-sm">
+                            <table className="w-full text-left border-collapse text-sm">
+                                <thead>
+                                    <tr className="bg-gray-100 border-b border-gray-200 text-gray-800">
+                                        <th className="py-3 px-4 font-bold">Part Name</th>
+                                        <th className="py-3 px-4 font-bold">Part / OEM #</th>
+                                        <th className="py-3 px-4 font-bold">Compatibility</th>
+                                        <th className="py-3 px-4 font-bold">Brand / Price</th>
+                                        <th className="py-3 px-4 font-bold text-right">Action</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody className="divide-y divide-gray-200">
+                                    {filteredProducts.length > 0 ? (
+                                        filteredProducts.map((product, index) => {
+                                            const isHiddenRow = !showAll && !isFiltering && index >= 20;
+                                            const compatSummary = getProductCompatibility(product);
+
+                                            const rawBrand = String(
+                                                product.item_specifics?.Brand || product.brand || ""
+                                            ).trim();
+                                            const brandLabel =
+                                                rawBrand && !/^\d+$/.test(rawBrand)
+                                                    ? rawBrand
+                                                    : "OEM / Aftermarket";
+
+                                            const numericPrice = Number(product.pricing?.price || 0);
+                                            const hasPrice = numericPrice > 1;
+                                            const isBattery =
+                                                (product.subcategory || "").toLowerCase() === "battery";
+
+                                            return (
+                                                <tr
+                                                    key={product.id}
+                                                    className={`${isHiddenRow ? "hidden" : ""} hover:bg-blue-50/50 transition-colors`}
+                                                    itemScope
+                                                    itemType="https://schema.org/Product"
+                                                >
+                                                    <td className="py-3 px-4 font-semibold text-gray-900">
+                                                        <span itemProp="name">{product.partname}</span>
+                                                        <span className="block text-xs font-normal text-gray-500">
+                                                            {product.subcategory || product.category}
+                                                        </span>
+                                                        <meta itemProp="brand" content={brandLabel} />
+                                                        <meta itemProp="category" content={product.category} />
+                                                    </td>
+
+                                                    <td className="py-3 px-4 font-mono text-xs text-gray-800 whitespace-nowrap">
+                                                        <span itemProp="mpn">{product.partnumber || "—"}</span>
+                                                    </td>
+
+                                                    <td className="py-3 px-4 text-gray-700">
+                                                        <span itemProp="compatibility">
+                                                            {compatSummary || [make, model].filter(Boolean).join(" ")}
+                                                        </span>
+                                                    </td>
+
+                                                    <td className="py-3 px-4 whitespace-nowrap">
+                                                        <span className="block text-xs text-gray-600">
+                                                            {brandLabel}
+                                                        </span>
+                                                        <span className="font-bold text-blue-600">
+                                                            {hasPrice
+                                                                ? `${product.pricing.currency} ${numericPrice.toLocaleString()}`
+                                                                : "Price on Request"}
+                                                        </span>
+
+                                                        {hasPrice && (
+                                                            <div
+                                                                itemProp="offers"
+                                                                itemScope
+                                                                itemType="https://schema.org/Offer"
+                                                            >
+                                                                <meta
+                                                                    itemProp="priceCurrency"
+                                                                    content={product.pricing.currency}
+                                                                />
+                                                                <meta
+                                                                    itemProp="price"
+                                                                    content={String(numericPrice)}
+                                                                />
+                                                                <link
+                                                                    itemProp="availability"
+                                                                    href="https://schema.org/InStock"
+                                                                />
+                                                                <meta
+                                                                    itemProp="sku"
+                                                                    content={String(product.sku || product.partnumber)}
+                                                                />
+                                                            </div>
+                                                        )}
+                                                    </td>
+
+                                                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setSelectedRow({
+                                                                    product,
+                                                                    vehicle: compatSummary || [make, model].filter(Boolean).join(" "),
+                                                                })
+                                                            }
+                                                            className="rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-4 py-2 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-green-600/40"
+                                                        >
+                                                            {isBattery ? "Order Now" : "Get Best Price"}
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    ) : (
+                                        <tr>
+                                            <td colSpan={5} className="py-6 px-4 text-center text-gray-600">
+                                                No {make || ""} products found for &ldquo;{localQuery}&rdquo;.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Show All / Collapse Toggle */}
+                        {!isFiltering && filteredProducts.length > 20 && (
+                            <div className="mt-4 text-center">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAll((prev) => !prev)}
+                                    className="inline-flex items-center gap-2 rounded-md border border-blue-600 bg-white px-5 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 transition-colors"
+                                >
+                                    {showAll
+                                        ? "Show Top 20 Parts"
+                                        : `Show All ${filteredProducts.length} Parts`}
+                                </button>
+                            </div>
+                        )}
                     </section>
                 </div>
             </div>
+
+            {/* Single Shared PartInquiryModal */}
+            <PartInquiryModal
+                isOpen={Boolean(selectedRow)}
+                onClose={() => setSelectedRow(null)}
+                product={selectedRow?.product}
+                subcategory={selectedRow?.product?.subcategory || ""}
+                vehicle={selectedRow?.vehicle || [make, model].filter(Boolean).join(" ")}
+            />
         </div>
-    )
+    );
 }

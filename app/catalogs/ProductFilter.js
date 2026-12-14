@@ -1,11 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { Fira_Sans, Playfair_Display } from "next/font/google";
 import { Menu, X } from "lucide-react";
+import { PartInquiryModal } from "../../components/PartInquiryForm";
 
 const playfair_display = Playfair_Display({
     subsets: ["latin"],
@@ -20,7 +20,7 @@ const firaSans = Fira_Sans({
     variable: "--font-fira-sans",
 });
 
-export default function ProductFilter({ products, allProducts, searchParams }) {
+export default function ProductFilter({ products = [], allProducts = [], searchParams = {} }) {
     const router = useRouter();
     const [localQuery, setLocalQuery] = useState(searchParams?.search || "");
     const [suggestions, setSuggestions] = useState([]);
@@ -28,6 +28,7 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
     const [categoryQuery, setCategoryQuery] = useState("");
     const [engineQuery, setEngineQuery] = useState("");
     const [compatQuery, setCompatQuery] = useState("");
+    const [selectedCard, setSelectedCard] = useState(null);
 
     /** Extract selected filters */
     const selectedCategories = Array.isArray(searchParams?.["filter_car_parts[]"])
@@ -57,19 +58,16 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
     for (let i = 0; i < allProducts.length; i++) {
         const item = allProducts[i];
 
-        // Categories
         if (item.category) {
             categoriesSet.add(item.category);
         }
 
-        // Engines
         if (item.engine) {
             for (let j = 0; j < item.engine.length; j++) {
                 enginesSet.add(item.engine[j]);
             }
         }
 
-        // Compatibility
         if (item.compatibility) {
             for (let j = 0; j < item.compatibility.length; j++) {
                 const c = item.compatibility[j];
@@ -82,43 +80,32 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
         }
     }
 
-
     const categories = Array.from(categoriesSet);
     const engines = Array.from(enginesSet);
     const compatibilities = Array.from(compatSet);
 
-    /** Search filtering for inputs */
-    const filteredCategories = [];
-    const catQuery = categoryQuery.toLowerCase();
+    /** Search filtering for filter inputs */
+    const filteredCategories = categories.filter((cat) =>
+        cat.toLowerCase().includes(categoryQuery.toLowerCase())
+    );
 
-    for (let i = 0; i < categories.length; i++) {
-        if (categories[i].toLowerCase().includes(catQuery)) {
-            filteredCategories.push(categories[i]);
-        }
-    }
+    const filteredEngines = engines.filter((eng) =>
+        eng.toLowerCase().includes(engineQuery.toLowerCase())
+    );
 
-    const filteredEngines = [];
-    const engQuery = engineQuery.toLowerCase();
-
-    for (let i = 0; i < engines.length; i++) {
-        if (engines[i].toLowerCase().includes(engQuery)) {
-            filteredEngines.push(engines[i]);
-        }
-    }
-
-    const filteredCompatibilities = [];
-    const compQuery = compatQuery.toLowerCase();
-
-    for (let i = 0; i < compatibilities.length; i++) {
-        if (compatibilities[i].toLowerCase().includes(compQuery)) {
-            filteredCompatibilities.push(compatibilities[i]);
-        }
-    }
+    const filteredCompatibilities = compatibilities.filter((comp) =>
+        comp.toLowerCase().includes(compatQuery.toLowerCase())
+    );
 
     /** Search bar logic */
     const updateURLAndFilter = (value) => {
         const params = new URLSearchParams(window.location.search);
-        params.set("search", value);
+        if (value && value.trim()) {
+            params.set("search", value.trim());
+        } else {
+            params.delete("search");
+        }
+        setSuggestions([]);
         router.push(`?${params.toString()}`);
     };
 
@@ -129,7 +116,6 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
         if (!value.trim()) return setSuggestions([]);
 
         const q = value.toLowerCase();
-
         const matches = [];
 
         for (let i = 0; i < allProducts.length; i++) {
@@ -138,7 +124,7 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
 
             if (p.partname?.toLowerCase().includes(q)) {
                 match = true;
-            } else if (p.partnumber?.toLowerCase().includes(q)) {
+            } else if (String(p.partnumber || "").toLowerCase().includes(q)) {
                 match = true;
             } else if (p.engine) {
                 for (let j = 0; j < p.engine.length; j++) {
@@ -150,7 +136,7 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
             } else if (p.compatibility) {
                 for (let j = 0; j < p.compatibility.length; j++) {
                     const c = p.compatibility[j];
-                    const str = `${c.make} ${c.model} ${c.years ?? ""}`.toLowerCase();
+                    const str = `${c.make || ""} ${c.model || ""} ${c.years ?? ""}`.toLowerCase();
                     if (str.includes(q)) {
                         match = true;
                         break;
@@ -174,19 +160,20 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
         }
     };
 
-    const toggleDrawer = () => setIsDrawerOpen(!isDrawerOpen);
+    const toggleDrawer = () => setIsDrawerOpen((prev) => !prev);
 
     return (
         <div>
             {/* Search Bar */}
-            <section id="filter" className="sticky top-0 bg-white z-50 py-4 shadow-sm">
+            <section id="filter" className="sticky top-0 bg-white z-40 py-4 shadow-sm">
                 <div className="max-w-7xl mx-auto px-4">
                     <div className="flex items-center relative w-full max-w-3xl mx-auto">
                         {/* Mobile Menu */}
                         <button
+                            type="button"
                             onClick={toggleDrawer}
-                            className="mr-2 px-2 py-2 bg-blue-900 text-white rounded-full 
-                                block lg:hidden"
+                            aria-label="Toggle filters"
+                            className="mr-2 px-2 py-2 bg-blue-900 text-white rounded-full block lg:hidden"
                         >
                             {isDrawerOpen ? <X /> : <Menu />}
                         </button>
@@ -198,7 +185,7 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
                             value={localQuery}
                             onChange={handleSearchChange}
                             onKeyDown={handleKeyDown}
-                            className="w-full px-4 py-2 border border-gray-300 rounded-full shadow-sm text-sm"
+                            className="w-full px-4 py-2 border border-gray-300 rounded-full shadow-sm text-sm focus:outline-none focus:border-blue-600"
                         />
 
                         {/* Suggestions */}
@@ -208,7 +195,10 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
                                     <li
                                         key={s.id}
                                         className="px-4 py-2 hover:bg-gray-100 cursor-pointer text-sm"
-                                        onClick={() => updateURLAndFilter(s.partname)}
+                                        onClick={() => {
+                                            setLocalQuery(s.partname);
+                                            updateURLAndFilter(s.partname);
+                                        }}
                                     >
                                         {s.partname}{" "}
                                         <span className="text-gray-500">({s.partnumber})</span>
@@ -226,16 +216,16 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
                     {/* Sidebar Filters */}
                     <aside
                         className={`fixed top-0 left-0 h-full lg:w-80 xl:w-96 xxl:w-auto md:w-64 bg-white shadow-lg p-4 z-50
-      transform ${isDrawerOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300 lg:sticky lg:translate-x-0 lg:shadow-none lg:block lg:h-auto
-       lg:top-4 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto lg:z-auto xl:sticky xl:translate-x-0 xl:shadow-none xl:block xl:h-auto
-       xl:top-4 xl:max-h-[calc(100vh-4rem)] xl:overflow-y-auto xl:z-auto xxl:sticky xxl:translate-x-0 xxl:shadow-none xxl:block xxl:h-auto
-       xxl:top-4 xxl:max-h-[calc(100vh-4rem)] xxl:overflow-y-auto xxl:z-auto md:sticky md:translate-x-0 md:shadow-none md:block md:h-auto
-       md:top-4 md:max-h-[calc(100vh-4rem)] md:overflow-y-auto md:z-auto`}
+                        transform ${isDrawerOpen ? "translate-x-0" : "-translate-x-full"} transition-transform duration-300
+                        lg:sticky lg:translate-x-0 lg:shadow-none lg:block lg:h-auto lg:top-16 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto lg:z-auto
+                        md:sticky md:translate-x-0 md:shadow-none md:block md:h-auto md:top-16 md:max-h-[calc(100vh-5rem)] md:overflow-y-auto md:z-auto`}
                     >
                         {/* Mobile close */}
                         <div className="lg:hidden flex justify-end p-4">
                             <button
+                                type="button"
                                 onClick={toggleDrawer}
+                                aria-label="Close filters"
                                 className="px-2 py-2 bg-blue-900 text-white rounded-full"
                             >
                                 <X />
@@ -328,7 +318,7 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
 
                             <hr className="mt-5" />
 
-                            {/*  FEATURED ONLY FILTER */}
+                            {/* FEATURED ONLY FILTER */}
                             <fieldset>
                                 <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
                                     Featured
@@ -354,39 +344,54 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
                         </form>
                     </aside>
 
-                    {/* Product Grid */}
+                    {/* Product Card Grid (No /slug links; opens PartInquiryModal on click) */}
                     <section>
                         <h2 className={`text-4xl font-bold mb-4 ${playfair_display.className}`}>
                             Featured Products
                         </h2>
 
-                        <p>{products.length} Results</p>
+                        <p className="mb-4">{products.length} Results</p>
 
                         <ul className="grid grid-cols-3 md:grid-cols-2 xl:grid-cols-4 gap-6">
                             {products.length > 0 ? (
                                 products.map((product) => {
                                     const compat = product.compatibility?.[0];
-                                    const make = compat?.make || "Unknown";
-                                    const model = compat?.model || "Unknown";
-                                    const slug = `${product.partname}-${make}-${model}${compat?.years ? `-${compat.years}` : ""
-                                        }-${product.partnumber}-${product.id}`;
+                                    const make = compat?.make || "";
+                                    const model = compat?.model || "";
+                                    const vehicleLabel = [
+                                        make,
+                                        model,
+                                        compat?.years ? `(${compat.years})` : "",
+                                    ]
+                                        .filter(Boolean)
+                                        .join(" ");
+
+                                    const numericPrice = Number(product.pricing?.price || 0);
+                                    const hasPrice = numericPrice > 1;
+                                    const isBattery =
+                                        (product.subcategory || "").toLowerCase() === "battery";
 
                                     return (
                                         <li
                                             key={product.id}
-                                            className="flex flex-col border rounded-lg overflow-hidden hover:shadow-md transition-shadow"
+                                            onClick={() =>
+                                                setSelectedCard({
+                                                    product,
+                                                    vehicleLabel,
+                                                })
+                                            }
+                                            role="button"
+                                            tabIndex={0}
+                                            onKeyDown={(e) => {
+                                                if (e.key === "Enter" || e.key === " ") {
+                                                    e.preventDefault();
+                                                    setSelectedCard({ product, vehicleLabel });
+                                                }
+                                            }}
+                                            className="flex flex-col justify-between border rounded-lg overflow-hidden bg-white hover:shadow-md transition-shadow cursor-pointer"
                                         >
-                                            <Link
-                                                href={`/search-by-make/${encodeURIComponent(make)}/${encodeURIComponent(
-                                                    model
-                                                )}/${encodeURIComponent(product.category)}/${encodeURIComponent(
-                                                    product.subcategory
-                                                )}/${encodeURIComponent(slug)}`}
-                                                className="flex flex-col h-full"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                            >
-                                                <figure className="relative w-full aspect-square">
+                                            <div>
+                                                <figure className="relative w-full aspect-square bg-white">
                                                     <Image
                                                         src={product.image}
                                                         alt={product.partname}
@@ -395,27 +400,61 @@ export default function ProductFilter({ products, allProducts, searchParams }) {
                                                     />
                                                 </figure>
                                                 <figcaption className="p-3">
-                                                    <h3 className={`line-clamp-3 ${firaSans.className}`}>
+                                                    <h3 className={`font-semibold line-clamp-3 text-gray-900 ${firaSans.className}`}>
                                                         {product.partname}
                                                     </h3>
-                                                    <p className="text-sm text-gray-600">
+                                                    {vehicleLabel && (
+                                                        <p className="text-xs text-gray-500 mt-1">
+                                                            {vehicleLabel}
+                                                        </p>
+                                                    )}
+                                                    <p className="text-sm text-gray-600 mt-1">
                                                         Part #: {product.partnumber}
                                                     </p>
+                                                    <p className={`text-sm font-bold text-blue-600 mt-1 ${firaSans.className}`}>
+                                                        {hasPrice
+                                                            ? `${product.pricing.currency} ${numericPrice.toLocaleString()}`
+                                                            : "Price on Request"}
+                                                    </p>
                                                 </figcaption>
-                                            </Link>
+                                            </div>
+
+                                            <div className="px-3 pb-3">
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setSelectedCard({
+                                                            product,
+                                                            vehicleLabel,
+                                                        });
+                                                    }}
+                                                    className="w-full rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 shadow-sm transition focus:outline-none focus:ring-2 focus:ring-green-600/40"
+                                                >
+                                                    {isBattery ? "Order Now" : "Get Best Price"}
+                                                </button>
+                                            </div>
                                         </li>
                                     );
                                 })
                             ) : (
                                 <p className="col-span-full text-center text-gray-600">
-                                    No products found for "{localQuery}"
+                                    No products found for &ldquo;{localQuery}&rdquo;
                                 </p>
                             )}
                         </ul>
                     </section>
                 </div>
             </div>
+
+            {/* Single Shared PartInquiryModal */}
+            <PartInquiryModal
+                isOpen={Boolean(selectedCard)}
+                onClose={() => setSelectedCard(null)}
+                product={selectedCard?.product}
+                subcategory={selectedCard?.product?.subcategory || ""}
+                vehicle={selectedCard?.vehicleLabel || ""}
+            />
         </div>
     );
 }
-
