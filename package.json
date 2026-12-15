@@ -19,6 +19,7 @@
     "@fortawesome/react-fontawesome": "^0.1.16",
     "@googlemaps/js-api-loader": "^1.12.11",
     "@sanity/vision": "^3.62.2",
+    "crypto": "^1.0.1",
     "dotenv": "^16.0.0",
     "emailjs": "^3.7.0",
     "googleapis": "^39.2.0",

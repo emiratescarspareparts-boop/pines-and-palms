@@ -1,5 +1,13 @@
 import { google } from 'googleapis';
 import nodemailer from 'nodemailer';
+import {
+  getMatchingSuppliers,
+  createDispatchesBatch,
+} from '../../public/lib/quote-sheet';
+import {
+  createQuoteTransporter,
+  sendSupplierRfqEmail,
+} from '../../public/lib/quote-mailer';
 
 const sheets = google.sheets('v4');
 
@@ -158,6 +166,55 @@ async function handler(req, res) {
       },
     });
 
+    // 5. Broadcast RFQ to Verified Suppliers (Pilot-controlled, non-blocking)
+    let dispatchedCount = 0;
+    try {
+      const pilotEnv = (process.env.PILOT_BRANDS || '').trim();
+      const allowedBrands = pilotEnv
+        ? pilotEnv.split(',').map((b) => b.trim().toLowerCase())
+        : [];
+
+      const isBrandEnabled =
+        allowedBrands.length === 0 ||
+        allowedBrands.includes(String(brand).trim().toLowerCase());
+
+      if (isBrandEnabled) {
+        const matchingSuppliers = await getMatchingSuppliers(jwt, brand);
+
+        if (matchingSuppliers.length > 0) {
+          const dispatches = await createDispatchesBatch(
+            jwt,
+            RefNo,
+            matchingSuppliers
+          );
+
+          await Promise.allSettled(
+            dispatches.map((disp) =>
+              sendSupplierRfqEmail(transporter, {
+                supplier: {
+                  businessName: disp.businessName,
+                  email: disp.supplierEmail,
+                },
+                inquiry: {
+                  refNo: RefNo,
+                  brand,
+                  partList,
+                  year,
+                  model,
+                  condition,
+                },
+                token: disp.token,
+              })
+            )
+          );
+
+          dispatchedCount = dispatches.length;
+        }
+      }
+    } catch (rfqError) {
+      console.error('Supplier RFQ broadcast failed (lead still saved):', rfqError);
+    }
+
     // 4. Customer Confirmation Email
     if (email) {
       const mailOptionsCus = {
@@ -185,6 +242,8 @@ https://www.emirates-car.com`,
     console.error('Inquiry handler error:', error);
     return res.status(500).json({ message: 'Internal server error' });
   }
+
+
 }
 
 async function transporterCusSafeSend(transporter, mailOptions) {
