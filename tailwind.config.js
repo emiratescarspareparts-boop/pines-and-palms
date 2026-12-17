@@ -15,14 +15,12 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        fontFamily: {
-          fontFamily: {
-            sans: ["var(--font-roboto)", "system-ui", "sans-serif"],
-            heading: ["var(--font-poppins)", "system-ui", "sans-serif"],
-            serif: ["var(--font-playfair)", "Georgia", "serif"],
-            fira: ["var(--font-fira-sans)", "system-ui", "sans-serif"],
-          },
-        },
+        head: ['Bungee Tint', 'sans-serif'],
+        sans: ['Roboto', 'sans-serif'],
+        poppins: ['Poppins', 'sans-serif'],
+        serif: ['Playfair Display', 'serif'],
+        heading: ["var(--font-poppins)", "system-ui", "sans-serif"],
+        fira: ["var(--font-fira-sans)", "system-ui", "sans-serif"],
       },
       colors: {
         gold: '#D4AF37',
