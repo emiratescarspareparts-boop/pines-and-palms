@@ -3,11 +3,11 @@ import nodemailer from 'nodemailer';
 import {
   getMatchingSuppliers,
   createDispatchesBatch,
-} from '../../pages/lib/quote-sheet';
+} from '../../lib/quote-sheet';
 import {
   createQuoteTransporter,
   sendSupplierRfqEmail,
-} from '../../pages/lib/quote-mailer';
+} from '../../lib/quote-mailer';
 
 const sheets = google.sheets('v4');
 

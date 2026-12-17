@@ -2,11 +2,11 @@ import {
     getSheetsAuth,
     getAdminQuotesOverview,
     markQuoteAsWinner,
-} from '../../lib/quote-sheet';
+} from '../../../lib/quote-sheet';
 import {
     createQuoteTransporter,
     sendWinnerSelectionEmail,
-} from '../../lib/quote-mailer';
+} from '../../../lib/quote-mailer';
 
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
