@@ -1,15 +1,8 @@
 "use client"
+import React from 'react'
 import { firaSans } from '../../../../fonts';
 import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react'
-
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
 
 // Expands "2008-2011" -> "2008, 2009, 2010, 2011"
 // Also handles "2005, 2008-2010" -> "2005, 2008, 2009, 2010"
