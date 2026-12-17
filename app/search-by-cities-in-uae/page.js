@@ -150,7 +150,7 @@ export default function Cities() {
             </div>
 
             {/* Main Heading */}
-            <h1 className={`text-3xl xl:text-4xl xxl:text-4xl font-extrabold mx-auto my-5 xs:my-3 xs:text-xl xxs:text-2xl md:text-xl md:my-3 sm:text-xl xxs:text-center ${playfair_display.className}`}>
+            <h1 className={`text-3xl xl:text-4xl xxl:text-4xl font-extrabold mx-auto my-5 xs:my-3 xs:text-xl xxs:text-2xl md:text-xl md:my-3 sm:text-xl xxs:text-center ${playfair.className}`}>
               <span className="text-blue-600">
                 Search Car Spare parts in any cities of UAE
               </span>{" "}

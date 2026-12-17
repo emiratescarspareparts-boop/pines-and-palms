@@ -251,7 +251,7 @@ export default function ProductFilter({ products = [], allProducts = [], searchP
 
                             {/* Engine */}
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>
                                     Engine
                                 </legend>
                                 <input
@@ -279,7 +279,7 @@ export default function ProductFilter({ products = [], allProducts = [], searchP
 
                             {/* Compatibility */}
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>
                                     Compatibility
                                 </legend>
                                 <input
@@ -307,7 +307,7 @@ export default function ProductFilter({ products = [], allProducts = [], searchP
 
                             {/* FEATURED ONLY FILTER */}
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>
                                     Featured
                                 </legend>
 
@@ -333,7 +333,7 @@ export default function ProductFilter({ products = [], allProducts = [], searchP
 
                     {/* Product Card Grid (No /slug links; opens PartInquiryModal on click) */}
                     <section>
-                        <h2 className={`text-4xl font-bold mb-4 ${playfair_display.className}`}>
+                        <h2 className={`text-4xl font-bold mb-4 ${playfair.className}`}>
                             Featured Products
                         </h2>
 
