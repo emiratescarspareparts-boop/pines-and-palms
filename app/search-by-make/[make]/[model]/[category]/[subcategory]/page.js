@@ -365,7 +365,7 @@ export default function SubcategoryPage({ params }) {
             <section className="mt-8 xs:pt-3 s:pt-3">
                 <div className="mx-auto xl:ml-20 lg:px-8 xs:px-3">
                     <h1
-                        className={`mt-3 text-5xl lg:text-4xl sm:text-xl xs:text-2xl xxs:text-xl md:text-2xl font-head font-extrabold ${playfair_display.className}`}
+                        className={`mt-3 text-5xl lg:text-4xl sm:text-xl xs:text-2xl xxs:text-xl md:text-2xl font-head font-extrabold ${playfair.className}`}
                     >
                         {isBattery ? (
                             <>
@@ -406,7 +406,7 @@ export default function SubcategoryPage({ params }) {
                     {isBattery ? (
                         <div className="grid grid-cols-2 xs:grid-cols-1 xxs:grid-cols-1 mx-auto xl:px-10 xs:px-3 xxs:px-4 md:px-5 lg:px-6 border-2 p-5 rounded-sm">
                             <div className="mt-10 xs:mt-3">
-                                <h2 className={`font-bold text-3xl xs:text-2xl ${playfair_display.className}`}>
+                                <h2 className={`font-bold text-3xl xs:text-2xl ${playfair.className}`}>
                                     {make} {model} On-Site Battery Replacement in Dubai &amp; Sharjah
                                 </h2>
                                 <ul className="space-y-3 mt-5">
@@ -467,7 +467,7 @@ export default function SubcategoryPage({ params }) {
                 <section className="mt-12" aria-labelledby="generations-heading">
                     <h2
                         id="generations-heading"
-                        className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair_display.className}`}
+                        className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair.className}`}
                     >
                         <span className="text-blue-600">
                             {make} {model} {partLabel}
@@ -516,7 +516,7 @@ export default function SubcategoryPage({ params }) {
             {relatedCategories.length > 0 && (
                 <section className="mt-12 shadow-sm mx-4 lg:max-w-4xl lg:mx-auto xl:mx-10 bg-bglight px-10 xs:px-3 xxs:px-3 rounded-sm">
                     <div className="container py-6">
-                        <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair_display.className}`}>
+                        <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair.className}`}>
                             Similar {category} Parts for {make} {model}
                         </h2>
 
@@ -567,7 +567,7 @@ export default function SubcategoryPage({ params }) {
             {/* 6. BATTERY TIPS (BATTERY PAGES ONLY) */}
             {isBattery && (
                 <section className="mt-10 px-4">
-                    <h2 className={`text-3xl md:text-2xl font-semibold xs:text-2xl py-3 ${playfair_display.className}`}>
+                    <h2 className={`text-3xl md:text-2xl font-semibold xs:text-2xl py-3 ${playfair.className}`}>
                         Common {make} {model} Battery Replacement Signs
                     </h2>
                     <p className={`text-lg font-sans text-gray-700 ${firaSans.className}`}>
@@ -579,7 +579,7 @@ export default function SubcategoryPage({ params }) {
             {/* 7. GEO-AVAILABILITY ACROSS UAE */}
             {isBattery ? (
                 <section className="mt-12">
-                    <h2 className={`font-bold text-3xl text-center xs:text-2xl my-3 ${playfair_display.className}`}>
+                    <h2 className={`font-bold text-3xl text-center xs:text-2xl my-3 ${playfair.className}`}>
                         <span className="text-blue-600">{make} {model} {subcategory}</span> Replacement Areas in Dubai &amp; Sharjah
                     </h2>
                     <ul className="grid grid-cols-4 md:grid-cols-4 lg:grid-cols-5 mx-4 my-8 gap-2 font-sans">
@@ -599,7 +599,7 @@ export default function SubcategoryPage({ params }) {
                 </section>
             ) : (
                 <section className="mt-12">
-                    <h2 className={`font-bold text-3xl text-center xs:text-2xl my-3 ${playfair_display.className}`}>
+                    <h2 className={`font-bold text-3xl text-center xs:text-2xl my-3 ${playfair.className}`}>
                         Delivery of <span className="text-blue-600">{make} {model} {partLabel}</span> Across UAE
                     </h2>
                     <SearchCity cities={cities} />
@@ -625,7 +625,7 @@ export default function SubcategoryPage({ params }) {
             {curatedModels.length > 0 && (
                 <section className="mt-12 shadow-sm mx-4 lg:max-w-4xl lg:mx-auto xl:mx-10 bg-bglight px-10 xs:px-3 xxs:px-3 rounded-sm">
                     <div className="container py-6">
-                        <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair_display.className}`}>
+                        <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair.className}`}>
                             Search <span className="text-blue-600">{partLabel}</span> for Popular {make} Models
                         </h2>
                         <SearchModel make={make} subcategory={subcategory} car={curatedModels} />
@@ -663,7 +663,7 @@ export default function SubcategoryPage({ params }) {
             >
                 <h2
                     id={`all-${make}-${model}-${subcategory}-brands`}
-                    className={`text-3xl text-center md:text-2xl xs:text-xl font-semibold py-5 ${playfair_display.className}`}
+                    className={`text-3xl text-center md:text-2xl xs:text-xl font-semibold py-5 ${playfair.className}`}
                 >
                     Search <span className="text-blue-600">{partLabel}</span> for Popular Car Brands in UAE
                 </h2>
