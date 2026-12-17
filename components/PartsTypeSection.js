@@ -1,20 +1,8 @@
 import React from 'react';
 import Link from 'next/link';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import { buildFormHref } from './buildFormHref';
+import { firaSans, playfair } from '../app/fonts';
 
-const playfair_display = Playfair_Display({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
-});
-
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || ''; // e.g. https://example.com
 
@@ -100,7 +88,7 @@ export default function PartsTypesSection({
 
             <h2
                 id="parts-types-heading"
-                className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}
+                className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}
             >
                 New, used, aftermarket and genuine {subject}
                 {inLocation}
@@ -117,7 +105,7 @@ export default function PartsTypesSection({
                         data-part-condition={type.key}
                         className="relative flex flex-col rounded-lg border border-gray-300 bg-white p-6 transition-shadow hover:shadow-md focus-within:ring-2 focus-within:ring-blue-700 focus-within:ring-offset-2"
                     >
-                        <h3 className={`text-2xl font-semibold ${playfair_display.className}`}>
+                        <h3 className={`text-2xl font-semibold ${playfair.className}`}>
                             <Link
                                 href={formHref}
                                 aria-describedby={`inquiry-hint-${type.key}`}

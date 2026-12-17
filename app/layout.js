@@ -6,6 +6,7 @@ import 'slick-carousel/slick/slick-theme.css';
 import Footer from "../components/footer"
 import Analytics from '../components/Analytics.client';
 import Tawk from '../components/Tawk.client';
+import { poppins, roboto, playfair, firaSans } from "./fonts";
 
 export const viewport = {
   width: 'device-width',
@@ -19,8 +20,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="font-sans">
-        <Analytics />
+      <body className={`${roboto.variable} ${poppins.variable} ${playfair.variable} ${firaSans.variable} font-sans`}>        <Analytics />
         <Tawk />
         <Navbar />
         {children}

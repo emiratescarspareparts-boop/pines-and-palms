@@ -2,21 +2,9 @@
 import React, { useState } from 'react'
 import PartsData from "../../public/lib/parts.json"
 import SearchPartsComponent from '../../components/SearchPart';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import Link from 'next/link';
+import { firaSans, playfair } from '../fonts';
 
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
-
-const playfair_display = Playfair_Display({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
-});
 
 export default function ShowParts() {
     const partsposts = PartsData;
@@ -29,7 +17,7 @@ export default function ShowParts() {
     return (
         <div><section className="mt-10 shadow-sm mx-4 md:mx-4 lg:max-w-4xl lg:mx-auto xl:mx-10 px-20 xs:px-3 xxs:px-3">
             <div className="container py-6">
-                <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair_display.className}`}>
+                <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair.className}`}>
                     Search <span className='text-blue-600'>Auto spare parts</span> for All Car brands in UAE
                 </h2>
                 <SearchPartsComponent partsposts={partsposts} />

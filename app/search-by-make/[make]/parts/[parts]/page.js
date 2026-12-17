@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import TenEntries from '../../../../../components/tenentries';
 import SearchModel from '../../../../../components/SearchModel';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
+import { firaSans, playfair } from '../../../../fonts';
 import products from "../../../../../public/products.json"
 import partsData from "../../../../../public/lib/filteredparts.json"
 import CarData from "../../../../../public/lib/car-data.json"
@@ -36,18 +36,6 @@ for (let i = 0; i < CarData.length; i++) {
     carDataByMake[makeLower].push(car);
 }
 
-const playfair_display = Playfair_Display({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
-});
-
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
 
 const excludedMakes = [
     'Buick', 'Eagle', 'Lotus', 'Plymouth', 'Pontiac', 'Saab', 'Subaru',
@@ -532,7 +520,7 @@ export default function Parts({ params, searchParams }) {
         <>
             {!hasPartInSubcategory && (
                 <div className="p-6 max-w-6xl mx-auto">
-                    <h1 className={`mt-3 text-5xl lg:text-4xl sm:text-lg xs:text-3xl xxs:text-3xl md:text-4xl font-head font-extrabold ${playfair_display.className}`}>
+                    <h1 className={`mt-3 text-5xl lg:text-4xl sm:text-lg xs:text-3xl xxs:text-3xl md:text-4xl font-head font-extrabold ${playfair.className}`}>
                         {isBattery ? (<><>{make} <span className="flex items-center"> Battery Replacement Serivces in UAE - Dubai & Sharjah <a href="#myBatteryForm"><LinkIcon className="text-blue-500 h-16 w-16" /></a></span></></>) : (<> {make} {partEntry.parts} - Genuine & Aftermarket in UAE</>)}
                     </h1>
                     <p className={`text-xl py-4 font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -541,7 +529,7 @@ export default function Parts({ params, searchParams }) {
 
                     {isBattery ? (<> <div className="grid grid-cols-2 xs:grid-cols-1 xxs:grid-cols-1 mx-auto xl:px-10 xs:px-3 xxs:px-4 md:px-5 lg:px-6 mt-5 border-2 p-5 rounded-sm">
                         <div className='mt-20 xs:mt-5 xxs:mt-5 sm:mt-5 md:mt-5 lg:mt-10'>
-                            <h2 className={`flex items-center font-bold text-3xl mt-3 xs:text-2xl ${playfair_display.className}`}>
+                            <h2 className={`flex items-center font-bold text-3xl mt-3 xs:text-2xl ${playfair.className}`}>
                                 {make} Battery Replacement Services in Dubai & Sharjah <span><a href="#myBatteryForm"><LinkIcon className="text-blue-500 h-12 w-12 md:hidden lg:hidden xxl:hidden xl:hidden xs:h-5 xxs:h-5" /></a></span>
                             </h2>
                             <ul className='space-y-3 mt-5'>
@@ -706,7 +694,7 @@ export default function Parts({ params, searchParams }) {
                     </section>
                     {parts === 'Alternator' && make === 'Honda' ? <>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Find the Right Honda Alternator in the UAE — For Garages & Car Owners
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -720,7 +708,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Why Choose EMIRATESCAR for Your Honda Alternator Replacement
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -735,7 +723,7 @@ export default function Parts({ params, searchParams }) {
                             </ul>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Common Alternator Symptoms — When to Replace It
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -746,7 +734,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Models & Engine Coverage (Including K-Series Engines)
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -771,7 +759,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Types of Honda Alternators Available in the UAE
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -789,7 +777,7 @@ export default function Parts({ params, searchParams }) {
                             </ul>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Pricing Guide — What to Expect in the UAE Market
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -804,7 +792,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Why Workshops & Showrooms Trust Our Platform
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -816,7 +804,7 @@ export default function Parts({ params, searchParams }) {
                         </section>
                         {/* 8. Why Visitors Trust Us */}
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Why Honda Owners Choose <a href="/" className='text-blue-600'>EMIRATESCAR</a>
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -827,7 +815,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 How to Order Your Honda Alternator Online
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -837,7 +825,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section className="pb-12">
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Buy Honda Alternators in the UAE — Fast, Reliable & Compatible
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -856,7 +844,7 @@ export default function Parts({ params, searchParams }) {
                     <div className="flex items-center mt-10 xs:pt-5 s:pt-5">
                         <div>
                             <div className="mx-auto xs:ml-1 xxs:ml-4 xxs:mt-8 xs:px-5 sm:ml-6 lg:ml-1 xl:ml-20 sm:mx-auto mt-10 sm:mt-12 md:mt-10 lg:mt-20 lg:px-8 xl:mt-28 xs:mt-2 xs:text-left s:mt-2">
-                                <h1 className={`mt-3 text-5xl lg:text-4xl sm:text-lg xs:text-3xl xxs:text-3xl md:text-4xl font-head font-extrabold ${playfair_display.className}`}>
+                                <h1 className={`mt-3 text-5xl lg:text-4xl sm:text-lg xs:text-3xl xxs:text-3xl md:text-4xl font-head font-extrabold ${playfair.className}`}>
                                     {isBattery ? (<><> <span className="flex items-center">{make} Battery Replacement Serivces in UAE - Dubai & Sharjah <a href="#myBatteryForm"><LinkIcon className="text-blue-500 h-16 w-16" /></a></span></></>) : (<> {make} {partEntry.parts} - Genuine & Aftermarket in UAE</>)}
                                 </h1>
                             </div>
@@ -864,7 +852,7 @@ export default function Parts({ params, searchParams }) {
                     </div>
                     {isBattery ? (<> <div className="grid grid-cols-2 xs:grid-cols-1 xxs:grid-cols-1 mx-auto xl:px-10 xs:px-3 xxs:px-4 md:px-5 lg:px-6 mt-5 border-2 p-5 rounded-sm">
                         <div className='mt-20 xs:mt-5 xxs:mt-5 sm:mt-5 md:mt-5 lg:mt-10'>
-                            <h2 className={`flex items-center font-bold text-3xl mt-3 xs:text-2xl ${playfair_display.className}`}>
+                            <h2 className={`flex items-center font-bold text-3xl mt-3 xs:text-2xl ${playfair.className}`}>
                                 {make} Battery Replacement Services in Dubai & Sharjah <span><a href="#myBatteryForm"><LinkIcon className="text-blue-500 h-12 w-12 md:hidden lg:hidden xxl:hidden xl:hidden xs:h-5 xxs:h-5" /></a></span>
                             </h2>
                             <ul className='space-y-3 mt-5'>
@@ -994,7 +982,7 @@ export default function Parts({ params, searchParams }) {
                     </section>
                     {parts === 'Alternator' && make === 'Honda' ? <>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Find the Right Honda Alternator in the UAE — For Garages & Car Owners
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1008,7 +996,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Why Choose EMIRATESCAR for Your Honda Alternator Replacement
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1023,7 +1011,7 @@ export default function Parts({ params, searchParams }) {
                             </ul>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Common Alternator Symptoms — When to Replace It
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1034,7 +1022,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Models & Engine Coverage (Including K-Series Engines)
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1059,7 +1047,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Types of Honda Alternators Available in the UAE
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1077,7 +1065,7 @@ export default function Parts({ params, searchParams }) {
                             </ul>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Pricing Guide — What to Expect in the UAE Market
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1092,7 +1080,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Why Workshops & Showrooms Trust Our Platform
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1104,7 +1092,7 @@ export default function Parts({ params, searchParams }) {
                         </section>
                         {/* 8. Why Visitors Trust Us */}
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Why Honda Owners Choose <a href="/" className='text-blue-600'>EMIRATESCAR</a>
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1115,7 +1103,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section>
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 How to Order Your Honda Alternator Online
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>
@@ -1125,7 +1113,7 @@ export default function Parts({ params, searchParams }) {
                             </p>
                         </section>
                         <section className="pb-12">
-                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}>
+                            <h2 className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}>
                                 Buy Honda Alternators in the UAE — Fast, Reliable & Compatible
                             </h2>
                             <p className={`text-xl font-sans text-gray-700 mx-auto xs:text-lg xl:text-lg xxs:text-lg ${firaSans.className}`}>

@@ -1,5 +1,5 @@
 "use client"
-import { Fira_Sans } from 'next/font/google';
+import { firaSans } from '../../../../fonts';
 import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react'

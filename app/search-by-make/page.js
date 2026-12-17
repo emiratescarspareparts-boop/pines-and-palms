@@ -3,7 +3,7 @@ import Link from 'next/link';
 import CarData from "../../public/lib/car-data.json"
 import CitiesData from "../../public/lib/cities.json"
 import PartsData from "../../public/lib/parts.json"
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
+import { firaSans, playfair } from '../fonts';
 import ShowCities from './ShowCities';
 import ShowMake from './ShowMake';
 import ShowParts from './ShowParts';
@@ -13,18 +13,6 @@ export const dynamic = 'force-static'
 export const fetchCache = 'force-cache';
 export const dynamicParams = false;
 
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
-
-const playfair_display = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair-display',
-});
 
 export const metadata = {
   title:
@@ -120,7 +108,7 @@ export default function Make() {
             </div>
 
             {/* Main Heading */}
-            <h1 className={`text-3xl xl:text-4xl xxl:text-4xl font-extrabold mx-auto my-5 xs:my-3 xs:text-xl xxs:text-2xl md:text-xl md:my-3 sm:text-xl xxs:text-center ${playfair_display.className}`}>
+            <h1 className={`text-3xl xl:text-4xl xxl:text-4xl font-extrabold mx-auto my-5 xs:my-3 xs:text-xl xxs:text-2xl md:text-xl md:my-3 sm:text-xl xxs:text-center ${playfair.className}`}>
               <span className="text-blue-600">
                 Car spare parts in UAE
               </span>{" "}

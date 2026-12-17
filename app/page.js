@@ -9,7 +9,7 @@ import HeroCarousel from '../components/HeroCarousel';
 import CarData from "../public/lib/car-data.json"
 import PartsData from "../public/lib/parts.json"
 import Link from 'next/link';
-import { Fira_Sans } from 'next/font/google';
+import { firaSans } from './fonts';
 import SearchBar from './catalogs/SearchBar';
 import products from "../public/products.json"
 import FormRender from '../components/FormRender';
@@ -19,14 +19,6 @@ export const revalidate = 1814400;
 export const dynamic = 'force-static'
 export const fetchCache = 'force-cache';
 export const dynamicParams = false;
-
-
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
 
 
 

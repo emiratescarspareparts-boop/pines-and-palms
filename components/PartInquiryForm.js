@@ -1,15 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Roboto } from "next/font/google";
-
-const roboto = Roboto({
-    subsets: ["latin"],
-    weight: ["400", "500", "700"],
-    style: ["normal", "italic"],
-    display: "swap",
-    variable: "--font-roboto",
-});
+import { roboto } from "../app/fonts";
 
 const safeDecode = (s = "") => {
     try {

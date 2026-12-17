@@ -1,20 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { ChevronRight, Car, User, MapPin, Phone, Mail, CheckCircle, TimerIcon, FerrisWheel, CarFront, Settings2, Settings, CarFrontIcon, Plus, CirclePlus } from 'lucide-react';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
-
-const playfair_display = Playfair_Display({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
-});
-
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
+import { firaSans, playfair } from '../app/fonts';
 
 export default function FormMakeModelPart({ formsData = [], mke, modl, prt, page }) {
     const [currentStep, setCurrentStep] = useState(1);
@@ -733,7 +720,7 @@ export default function FormMakeModelPart({ formsData = [], mke, modl, prt, page
                     <div>
                         <CarFrontIcon className='w-16 h-16 xs:h-10 xs:w-10 xxs:h-10 xxs:w-10 rounded-full mx-auto border-blue-800 border-4 bg-blue-900  text-white' />
                         <div className='text-center'>
-                            <h6 className={`text-3xl py-10 xs:py-5 xxs:py-5 sm:py-5 ${playfair_display.className} font-bold`}>Inquiry Form</h6>
+                            <h6 className={`text-3xl py-10 xs:py-5 xxs:py-5 sm:py-5 ${playfair.className} font-bold`}>Inquiry Form</h6>
                         </div>
                     </div>
                     <div className="flex items-center mb-4">

@@ -1,5 +1,5 @@
 import productsFile from "../../../../../../public/products.json";
-import { Fira_Sans, Playfair_Display } from "next/font/google";
+import { firaSans, playfair } from "../../../../../fonts";
 import SearchModel from "../../../../../../components/SearchModel";
 import Link from "next/link";
 import Image from "next/image";
@@ -21,18 +21,6 @@ export const dynamic = "force-static";
 export const fetchCache = "force-cache";
 export const dynamicParams = true;
 
-const playfair_display = Playfair_Display({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-playfair-display",
-});
-
-const firaSans = Fira_Sans({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-fira-sans",
-});
 
 const excludedMakes = [
     "Buick", "Eagle", "Lotus", "Plymouth", "Pontiac", "Saab",

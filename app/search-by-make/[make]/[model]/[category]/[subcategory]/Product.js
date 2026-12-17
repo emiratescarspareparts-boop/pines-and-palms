@@ -1,15 +1,9 @@
 "use client";
 
-import { Fira_Sans } from "next/font/google";
 import React, { useMemo, useState } from "react";
 import { PartInquiryModal } from "../../../../../../components/PartInquiryForm"; // adjust relative path if needed
+import { firaSans } from "../../../../../fonts";
 
-const firaSans = Fira_Sans({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-fira-sans",
-});
 
 export default function Product({ make, products = [], model, subcategory }) {
     const [searchQuery, setSearchQuery] = useState("");

@@ -3,21 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { Fira_Sans, Playfair_Display } from "next/font/google";
 import { Menu, X } from "lucide-react";
+import { firaSans, playfair } from "../../../../../fonts";
 
-const playfair_display = Playfair_Display({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-playfair-display",
-});
 
-const firaSans = Fira_Sans({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-fira-sans",
-});
 
 export default function ProductFilter({ make, model, products, subcategory, allProducts, searchParams }) {
     const router = useRouter();
@@ -156,7 +145,7 @@ export default function ProductFilter({ make, model, products, subcategory, allP
 
                         <form method="get">
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>Category</legend>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>Category</legend>
                                 <input
                                     type="text"
                                     placeholder="Search Categories..."
@@ -181,7 +170,7 @@ export default function ProductFilter({ make, model, products, subcategory, allP
                             <hr className="mt-5" />
 
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>Engine</legend>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>Engine</legend>
                                 <input
                                     type="text"
                                     placeholder="Search engines..."
@@ -207,7 +196,7 @@ export default function ProductFilter({ make, model, products, subcategory, allP
 
                             <hr className="mt-5" />
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>Compatibility</legend>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>Compatibility</legend>
                                 <input
                                     type="text"
                                     placeholder="Search compatibility..."
@@ -242,7 +231,7 @@ export default function ProductFilter({ make, model, products, subcategory, allP
 
                     {/* Results Grid */}
                     <section className="lg:ml-0">
-                        <h2 className={`text-4xl font-bold mb-4 ${playfair_display.className}`}>
+                        <h2 className={`text-4xl font-bold mb-4 ${playfair.className}`}>
                             {make} {model} <span className="text-blue-600">{subcategory}</span> items
                         </h2>
                         <p>{products.length} Results</p>

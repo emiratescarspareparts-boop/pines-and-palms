@@ -6,24 +6,11 @@ import StaticCities from '../../../components/StaticCities';
 import Contents from '../../../components/Contents';
 import SearchMake from '../../../components/SearchMake';
 import CarData from "../../../public/lib/car-data.json"
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import products from "../../../public/products.json"
 import Product from './Product';
 import FormRender from '../../../components/FormRender';
+import { playfair } from '../../fonts';
 
-
-const playfair_display = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair-display',
-});
-
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
 
 const schema = {
   "@context": "https://schema.org",
@@ -128,7 +115,7 @@ export default function German() {
                     </span>
                   </span>
                 </h6>
-                <h1 className={`text-3xl xl:text-4xl xxl:text-4xl font-extrabold mx-auto my-5 xs:my-3 xs:text-xl xxs:text-2xl md:text-xl md:my-3 sm:text-xl xxs:text-center ${playfair_display.className}`}>
+                <h1 className={`text-3xl xl:text-4xl xxl:text-4xl font-extrabold mx-auto my-5 xs:my-3 xs:text-xl xxs:text-2xl md:text-xl md:my-3 sm:text-xl xxs:text-center ${playfair.className}`}>
                   <span className="text-blue-600 xl:inline">
                     German Auto Spare Parts
                   </span>{" "}

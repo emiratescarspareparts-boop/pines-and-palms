@@ -3,21 +3,9 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import { Menu, X } from 'lucide-react';
+import { firaSans, playfair } from '../../../../fonts';
 
-const playfair_display = Playfair_Display({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
-});
-
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
 
 
 export default function ProductFilter({ make, model, parts, products, allProducts, searchParams }) {
@@ -167,9 +155,9 @@ export default function ProductFilter({ make, model, parts, products, allProduct
                             </button>
                         </div>
                         <form method="get">
-                           
+
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>Category</legend>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>Category</legend>
                                 <input
                                     type='text'
                                     placeholder='Search Categories...'
@@ -192,7 +180,7 @@ export default function ProductFilter({ make, model, parts, products, allProduct
                             </fieldset>
 
                             <hr className='mt-5' />
-                            <fieldset><h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>Engine</h4>
+                            <fieldset><h4 className={`font-bold my-3 text-xl ${playfair.className}`}>Engine</h4>
                                 <input
                                     type="text"
                                     placeholder="Search engines..."
@@ -215,7 +203,7 @@ export default function ProductFilter({ make, model, parts, products, allProduct
 
                             <hr className='mt-5' />
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>Compatibility</legend>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>Compatibility</legend>
                                 <input
                                     type="text"
                                     placeholder="Search compatibility..."
@@ -224,8 +212,8 @@ export default function ProductFilter({ make, model, parts, products, allProduct
                                     className="w-full mb-2 px-3 py-2 border border-gray-300 rounded-md text-sm"
                                 />
                                 {filteredCompatibilities.map((comp, idx) => (
-                                    
-                                    
+
+
                                     <label key={idx} className={`block ${firaSans.className}`}>
                                         <input
                                             type="checkbox"
@@ -252,7 +240,7 @@ export default function ProductFilter({ make, model, parts, products, allProduct
 
                     {/* Results Grid */}
                     <section className="lg:ml-0">
-                        <h2 className={`text-4xl md:text-3xl lg:text-3xl xs:text-2xl xxs:text-2xl font-bold mb-4 ${playfair_display.className}`}>All <span className='text-blue-600'>{make} {model}</span> items</h2>
+                        <h2 className={`text-4xl md:text-3xl lg:text-3xl xs:text-2xl xxs:text-2xl font-bold mb-4 ${playfair.className}`}>All <span className='text-blue-600'>{make} {model}</span> items</h2>
                         <p>{allProducts.length} Results</p>
 
                         <ul className="grid grid-cols-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xxl:grid-cols-3 sm:grid-cols-2 xs:grid-cols-1 xxs:grid-cols-1 s:grid-cols-1 gap-6">

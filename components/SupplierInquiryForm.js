@@ -1,7 +1,7 @@
 'use client';
 
-import { Fira_Sans } from 'next/font/google';
 import React, { useState } from 'react';
+import { firaSans } from '../app/fonts';
 
 const MAKES = [
     'Ford',
@@ -126,12 +126,6 @@ const MAKES = [
     'Kandi',
 ];
 
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
 
 export default function SupplierInquiryForm() {
     const [step, setStep] = useState(1);
@@ -444,9 +438,7 @@ Makes: ${makes.join(', ')}
                         world. We invite manufacturers, distributors, dealers, wholesalers, and
                         exporters to join our supplier network and expand their reach beyond
                         traditional markets. With the UAE serving as a global automotive trading
-                        hub, <span className='text-blue-800'>EMIRATESCAR</span> gives you direct access to workshops, fleet owners,
-                        garages, resellers, and end customers actively searching for parts every
-                        day. By becoming a registered supplier, your products gain visibility
+                        hub. By becoming a registered supplier, your products gain visibility
                         among high-intent buyers, increasing inquiries and qualified leads without
                         the heavy cost of marketing or sales teams. Whether you specialize in
                         genuine, aftermarket, or refurbished parts, <span className='text-blue-800'>EMIRATESCAR</span> helps you connect

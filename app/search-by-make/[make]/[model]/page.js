@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Poppins, Roboto } from "next/font/google";
+import { poppins, roboto } from "../../../fonts";
 import HondaOfferButton from "../../../../components/HondaOfferButton";
 import products from "../../../../public/products.json";
 import SearchModel from "../../../../components/SearchModel";
@@ -18,19 +18,6 @@ export const fetchCache = "force-cache";
 export const dynamicParams = true;
 export const revalidate = 86400;
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-poppins",
-  weight: ["600"],
-});
-
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-  variable: "--font-roboto",
-});
 
 /* ───────────────────────── data & constants ───────────────────────── */
 

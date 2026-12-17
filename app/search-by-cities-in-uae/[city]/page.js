@@ -5,28 +5,16 @@ import Contents from '../../../components/Contents';
 import CarData from "../../../public/lib/car-data.json"
 import CitiesData from "../../../public/lib/cities.json"
 import PartsData from "../../../public/lib/parts.json"
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import { MapPin } from 'lucide-react';
 import DubaiContent from './DubaiContent';
 import SearchCity from '../../../components/SearchCity';
 import FormRender from '../../../components/FormRender';
+import { firaSans, playfair } from '../../fonts';
 export const dynamic = 'force-static'
 export const fetchCache = 'force-cache';
 export const dynamicParams = true
 export const revalidate = 1814400
 
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
-
-const playfair_display = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair-display',
-});
 
 function getMake() {
   const uniqueMakes = {};
@@ -220,7 +208,7 @@ export default function City({ params }) {
 
   return (
     <div className='max-w-7xl mx-auto'>
-      <h1 className={`text-4xl xxs:text-2xl xs:text-2xl sm:text-2xl text-center font-bold text-gray-900 my-6 ${playfair_display.className}`}>
+      <h1 className={`text-4xl xxs:text-2xl xs:text-2xl sm:text-2xl text-center font-bold text-gray-900 my-6 ${playfair.className}`}>
         Search Genuine, OEM & Used Auto parts in{' '}
         <span className="text-blue-700 block mt-2">{cityData.city}</span>
       </h1>

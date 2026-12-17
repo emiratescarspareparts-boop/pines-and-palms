@@ -9,21 +9,9 @@ export const revalidate = 1814400;
 export const dynamic = 'force-static'
 export const dynamicParams = false;
 import CarData from "../../public/lib/car-data.json"
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import { BadgeCheck, Car, Clock, LinkIcon, MapPin, Recycle, Zap } from 'lucide-react';
+import { firaSans, playfair } from '../fonts';
 
-const playfair_display = Playfair_Display({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-playfair-display",
-});
-
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
 
 export const metadata = {
   title: 'Car Battery Replacement services in UAE | Emirates-car.com',
@@ -78,7 +66,7 @@ export default function CarBatteryDubai() {
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-2 xs:grid-cols-1 xxs:grid-cols-1 mx-auto xl:px-10 xs:px-3 xxs:px-4 md:px-5 lg:px-6 mt-5 border-2 p-5 rounded-sm">
           <div className='mt-20 xs:mt-5 xxs:mt-5 sm:mt-5 md:mt-5 lg:mt-10'>
-            <h1 className={`flex items-center font-bold text-3xl mt-3 xs:text-2xl ${playfair_display.className}`}>
+            <h1 className={`flex items-center font-bold text-3xl mt-3 xs:text-2xl ${playfair.className}`}>
               Car Battery Replacement Services in Dubai & Sharjah <span><a href="#myBatteryForm"><LinkIcon className="text-blue-500 h-12 w-12 md:hidden lg:hidden xxl:hidden xl:hidden xs:h-5 xxs:h-5" /></a></span>
             </h1>
             <ul className='space-y-3 mt-5'>

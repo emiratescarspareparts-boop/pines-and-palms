@@ -5,7 +5,7 @@ import TenEntries from '../../../components/tenentries';
 import Counter from '../../../components/service-countup';
 import { notFound } from 'next/navigation';
 import products from '../../../public/products.json';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
+import { firaSans, playfair } from '../../fonts';
 import PartsData from '../../../public/lib/parts.json';
 import CarData from '../../../public/lib/car-data.json';
 import CitiesData from '../../../public/lib/cities.json';
@@ -19,18 +19,7 @@ export const dynamicParams = false;
 
 const SITE_URL = 'https://www.emirates-car.com';
 
-const playfair_display = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair-display',
-});
 
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
 
 const selectedParts = [
   // Tier 1
@@ -369,7 +358,7 @@ export default async function Parts({ params, searchParams }) {
 
   return (
     <main
-      className={`mx-auto max-w-7xl overflow-x-clip text-slate-900 s:px-2 xs:px-3 xxs:px-3.5 sm:px-5 md:px-6 lg:px-8 xl:px-8 xxl:px-10 s:py-4 xs:py-5 py-6 ${playfair_display.variable} ${firaSans.variable}`}
+      className={`mx-auto max-w-7xl overflow-x-clip text-slate-900 s:px-2 xs:px-3 xxs:px-3.5 sm:px-5 md:px-6 lg:px-8 xl:px-8 xxl:px-10 s:py-4 xs:py-5 py-6 ${playfair.variable} ${firaSans.variable}`}
     >
       <script
         type="application/ld+json"
@@ -411,7 +400,7 @@ export default async function Parts({ params, searchParams }) {
               Expert Parts &middot; Seamless Performance
             </p>
             <h1
-              className={`mt-2 font-bold tracking-tight text-slate-900 s:text-lg xs:text-xl xxs:text-2xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-4xl xxl:text-5xl ${playfair_display.className}`}
+              className={`mt-2 font-bold tracking-tight text-slate-900 s:text-lg xs:text-xl xxs:text-2xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-4xl xxl:text-5xl ${playfair.className}`}
             >
               Car <span className="text-blue-600">{partName}</span> in UAE &ndash; Used, New, Genuine &amp; Aftermarket
             </h1>
@@ -475,7 +464,7 @@ export default async function Parts({ params, searchParams }) {
       >
         <h2
           id="heading-by-make"
-          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair_display.className}`}
+          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair.className}`}
         >
           {partName} by Car Brand in the UAE
         </h2>
@@ -524,7 +513,7 @@ export default async function Parts({ params, searchParams }) {
       >
         <h2
           id="heading-by-location"
-          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair_display.className}`}
+          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair.className}`}
         >
           {partName} Availability by UAE City &amp; Area
         </h2>
@@ -575,7 +564,7 @@ export default async function Parts({ params, searchParams }) {
       >
         <h2
           id="heading-other-parts"
-          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair_display.className}`}
+          className={`font-bold tracking-tight text-slate-900 s:text-base xs:text-lg xxs:text-xl sm:text-2xl md:text-2xl lg:text-3xl xl:text-3xl xxl:text-4xl ${playfair.className}`}
         >
           Other Auto Spare Parts Available in the UAE
         </h2>

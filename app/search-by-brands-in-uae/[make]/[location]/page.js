@@ -9,13 +9,13 @@ import HondaOfferButton from '../../../../components/HondaOfferButton';
 import PartsAccordion from '../../../../components/Parts-Accordion';
 import { notFound, redirect } from 'next/navigation';
 import products from '../../../../public/products.json';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import CarData from '../../../../public/lib/car-data.json';
 import baseCityData from '../../../../public/lib/basecity.json';
 import PartsData from '../../../../public/lib/parts.json';
 import Product from './Product';
 import FormRender from '../../../../components/FormRender';
 import PartsTypesSection from '../../../../components/PartsTypeSection';
+import { firaSans, playfair } from '../../../fonts';
 
 export const revalidate = 1814400;
 export const dynamic = 'force-static';
@@ -94,18 +94,6 @@ function getMake() {
   return Object.values(uniqueMakes);
 }
 
-const playfair_display = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair-display',
-});
-
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
 
 const excludedMakes = [
   'Buick', 'Eagle', 'Lotus', 'Plymouth', 'Pontiac', 'Saab', 'Subaru',
@@ -818,7 +806,7 @@ export default async function Cities({ params, searchParams }) {
       >
         <h2
           id={`all-${make}-brands`}
-          className={`text-4xl md:text-3xl lg:text-3xl xs:text-2xl xxs:text-2xl font-semibold py-5 ${playfair_display.className}`}
+          className={`text-4xl md:text-3xl lg:text-3xl xs:text-2xl xxs:text-2xl font-semibold py-5 ${playfair.className}`}
         >
           Used, Genuine & Aftermarket parts for{' '}
           <span className="text-blue-600">{make}</span> spare parts

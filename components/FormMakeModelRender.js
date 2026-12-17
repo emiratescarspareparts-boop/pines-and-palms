@@ -4,14 +4,7 @@ import {
     ChevronRight, Car, User, MapPin, Phone, Mail, CheckCircle,
     TimerIcon, FerrisWheel, CarFront, Settings, CarFrontIcon, Plus
 } from 'lucide-react';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
-
-const playfair_display = Playfair_Display({
-    subsets: ['latin'], display: 'swap', variable: '--font-playfair-display',
-});
-const firaSans = Fira_Sans({
-    weight: ['400', '700'], subsets: ['latin'], display: 'swap', variable: '--font-fira-sans',
-});
+import { firaSans, playfair } from '../app/fonts';
 
 const POST_FILTER = [
     'AC Compressor', 'AC Condenser', 'AC Condenser Cooling Fan', 'AC Controls', 'AC Evaporator',
@@ -250,7 +243,7 @@ export default function FormMakeModelRender({ formsData = [], mke, modl, page })
                 <div className="bg-gradient-to-r p-6 xxs:p-3" id="myForm">
                     <CarFrontIcon className="w-16 h-16 xs:h-10 xs:w-10 xxs:h-10 xxs:w-10 rounded-full mx-auto border-blue-800 border-4 bg-blue-900 text-white" />
                     <div className="text-center">
-                        <h6 className={`text-3xl py-10 xs:py-5 xxs:py-5 sm:py-5 ${playfair_display.className} font-bold`}>
+                        <h6 className={`text-3xl py-10 xs:py-5 xxs:py-5 sm:py-5 ${playfair.className} font-bold`}>
                             Inquiry Form
                         </h6>
                     </div>

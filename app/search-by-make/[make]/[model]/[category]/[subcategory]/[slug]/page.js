@@ -3,7 +3,7 @@ import Link from "next/link";
 import products from "../../../../../../../public/products.json";
 import PartInquiryForm from "./PartInquiryForm";
 import ProductTabs from "./ProductTabs";
-import { Poppins, Roboto } from "next/font/google";
+import { poppins, roboto } from "../../../../../../fonts";
 import SearchBar from "../../../../../../catalogs/SearchBar";
 
 export const revalidate = 86400;
@@ -11,20 +11,6 @@ export const runtime = "nodejs";
 export const fetchCache = "force-cache";
 export const dynamicParams = true;
 
-const roboto = Roboto({
-    subsets: ["latin"],
-    weight: ["400", "500", "700"],
-    style: ["normal", "italic"],
-    display: "swap",
-    variable: "--font-roboto",
-});
-
-const poppins = Poppins({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-poppins",
-    weight: ["600"],
-});
 
 const excludedMakes = [
     "Buick", "Eagle", "Lotus", "Plymouth", "Pontiac", "Saab",

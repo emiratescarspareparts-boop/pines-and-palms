@@ -2,22 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Fira_Sans, Playfair_Display } from "next/font/google";
 import { Menu, X } from "lucide-react";
 import { PartInquiryModal } from "../../components/PartInquiryForm";
-
-const playfair_display = Playfair_Display({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-playfair-display",
-});
-
-const firaSans = Fira_Sans({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-fira-sans",
-});
+import { firaSans, playfair } from "../fonts";
 
 export default function ProductFilter({
     make,
@@ -281,7 +268,7 @@ export default function ProductFilter({
                                 <input type="hidden" name="search" value={localQuery} />
                             )}
 
-                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                            <h4 className={`font-bold my-3 text-xl ${playfair.className}`}>
                                 Category
                             </h4>
                             <input
@@ -307,7 +294,7 @@ export default function ProductFilter({
                             </div>
                             <hr className="mt-4" />
 
-                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                            <h4 className={`font-bold my-3 text-xl ${playfair.className}`}>
                                 Engine
                             </h4>
                             <input
@@ -333,7 +320,7 @@ export default function ProductFilter({
                             </div>
                             <hr className="mt-4" />
 
-                            <h4 className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                            <h4 className={`font-bold my-3 text-xl ${playfair.className}`}>
                                 Compatibility
                             </h4>
                             <input
@@ -373,7 +360,7 @@ export default function ProductFilter({
                         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-4">
                             <div>
                                 <h2
-                                    className={`text-3xl md:text-2xl font-bold ${playfair_display.className}`}
+                                    className={`text-3xl md:text-2xl font-bold ${playfair.className}`}
                                 >
                                     All{" "}
                                     <span className="text-blue-600">

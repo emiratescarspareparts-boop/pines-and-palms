@@ -1,29 +1,17 @@
 import Social from '../../components/Social';
 import Link from 'next/link';
 import SearchCity from '../../components/SearchCity';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import CarData from "../../public/lib/car-data.json"
 import CitiesData from "../../public/lib/cities.json"
 import PartsData from "../../public/lib/parts.json"
 import Image from 'next/image';
 import FormRender from '../../components/FormRender';
+import { firaSans, playfair } from '../fonts';
 export const revalidate = 1814400;
 export const dynamic = 'force-static'
 export const dynamicParams = false;
 export const fetchCache = 'force-cache';
 
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
-
-const playfair_display = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair-display',
-});
 
 const grouped = {};
 
@@ -297,7 +285,7 @@ export default function Cities() {
       </div>
       <section className="mt-10 shadow-sm mx-4 md:mx-4 lg:max-w-4xl lg:mx-auto xl:mx-10 bg-bglight px-20 xs:px-3 xxs:px-3">
         <div className="container py-6">
-          <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair_display.className}`}>
+          <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair.className}`}>
             Search <span className='text-blue-600'>Auto spare parts</span> for All Car brands in UAE
           </h2>
 

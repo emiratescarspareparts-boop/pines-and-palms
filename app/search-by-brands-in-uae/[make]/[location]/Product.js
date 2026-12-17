@@ -1,15 +1,9 @@
 "use client";
 
-import { Fira_Sans } from "next/font/google";
 import React, { useMemo, useState } from "react";
 import { PartInquiryModal } from "../../../../components/PartInquiryForm";
+import { firaSans } from "../../../fonts";
 
-const firaSans = Fira_Sans({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-fira-sans",
-});
 
 // Expands "2008-2011" -> "2008, 2009, 2010, 2011"
 // Also handles "2005, 2008-2010" -> "2005, 2008, 2009, 2010"

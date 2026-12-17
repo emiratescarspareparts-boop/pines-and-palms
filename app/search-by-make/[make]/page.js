@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { Poppins, Roboto } from "next/font/google";
+import { poppins, roboto } from "../../fonts";
 import SearchModel from "../../../components/SearchModel";
 import HondaOfferButton from "../../../components/HondaOfferButton";
 import TenEntries from "../../../components/tenentries";
@@ -17,20 +17,6 @@ export const revalidate = 86400;
 export const dynamic = "force-static";
 export const fetchCache = "force-cache";
 export const dynamicParams = true;
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-poppins",
-  weight: ["600"],
-});
-
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  display: "swap",
-  variable: "--font-roboto",
-});
 
 
 const SITE = "https://www.emirates-car.com";

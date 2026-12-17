@@ -1,21 +1,9 @@
 'use client'
 import React, { useState } from 'react'
 import CitiesData from "../../public/lib/cities.json"
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
 import Link from 'next/link';
+import { firaSans, playfair } from '../fonts';
 
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
-
-const playfair_display = Playfair_Display({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-playfair-display',
-});
 
 export default function ShowCities() {
     const cities = CitiesData;
@@ -29,7 +17,7 @@ export default function ShowCities() {
         <div>
             <section className="mt-10 shadow-sm mx-4 md:mx-4 lg:max-w-4xl lg:mx-auto xl:mx-10 px-20 xs:px-3 xxs:px-3">
                 <div className="container py-6">
-                    <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair_display.className}`}>
+                    <h2 className={`font-bold text-center text-3xl xs:text-2xl my-3 ${playfair.className}`}>
                         Search <span className='text-blue-600'>Auto spare parts</span> for All Car brands in UAE
                     </h2>
 

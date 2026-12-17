@@ -3,22 +3,9 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { Fira_Sans, Playfair_Display } from "next/font/google";
+import { firaSans, playfair } from "../fonts";
 import { Menu, X } from "lucide-react";
 import { PartInquiryModal } from "../../components/PartInquiryForm";
-
-const playfair_display = Playfair_Display({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-playfair-display",
-});
-
-const firaSans = Fira_Sans({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-fira-sans",
-});
 
 export default function ProductFilter({ products = [], allProducts = [], searchParams = {} }) {
     const router = useRouter();
@@ -235,7 +222,7 @@ export default function ProductFilter({ products = [], allProducts = [], searchP
                         <form method="get">
                             {/* Category */}
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>
                                     Category
                                 </legend>
                                 <input

@@ -10,20 +10,7 @@ import {
   AccordionItemPanel,
 } from 'react-accessible-accordion';
 import Link from 'next/link';
-import { Fira_Sans, Playfair_Display } from 'next/font/google';
-
-const playfair_display = Playfair_Display({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-playfair-display',
-});
-
-const firaSans = Fira_Sans({
-  weight: ['400', '700'],
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-fira-sans',
-});
+import { firaSans, playfair } from '../app/fonts';
 
 // text-blue-700 on white passes WCAG AA (4.5:1); text-blue-500 does not.
 const linkClass = 'text-blue-700 underline hover:no-underline';
@@ -48,7 +35,7 @@ export default function PartsAccordion({ make, location }) {
           deprecated <nobr> element. */}
       <h3
         id="faq-heading"
-        className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair_display.className}`}
+        className={`text-4xl md:text-2xl lg:text-3xl font-semibold xs:text-2xl xxs:text-2xl py-5 ${playfair.className}`}
       >
         Frequently asked questions
       </h3>

@@ -1,15 +1,9 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Fira_Sans } from 'next/font/google';
 import { PartInquiryModal } from '../../../components/PartInquiryForm';
+import { firaSans } from '../../fonts';
 
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
 
 function normalizePartName(value) {
     if (!value) return '';

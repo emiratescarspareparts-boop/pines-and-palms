@@ -4,21 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
-import { Fira_Sans, Playfair_Display } from "next/font/google";
 import { Menu, X } from "lucide-react";
+import { firaSans, playfair } from "../../fonts";
 
-const playfair_display = Playfair_Display({
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-playfair-display",
-});
-
-const firaSans = Fira_Sans({
-    weight: ["400", "700"],
-    subsets: ["latin"],
-    display: "swap",
-    variable: "--font-fira-sans",
-});
 
 export default function ProductFilter({ products, searchParams }) {
     const router = useRouter();
@@ -189,7 +177,7 @@ export default function ProductFilter({ products, searchParams }) {
                         <form method="get">
                             {/* Category */}
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>
                                     Category
                                 </legend>
                                 <input
@@ -218,7 +206,7 @@ export default function ProductFilter({ products, searchParams }) {
 
                             {/* Engine */}
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>
                                     Engine
                                 </legend>
                                 <input
@@ -246,7 +234,7 @@ export default function ProductFilter({ products, searchParams }) {
 
                             {/* Compatibility */}
                             <fieldset>
-                                <legend className={`font-bold my-3 text-xl ${playfair_display.className}`}>
+                                <legend className={`font-bold my-3 text-xl ${playfair.className}`}>
                                     Compatibility
                                 </legend>
                                 <input
@@ -284,7 +272,7 @@ export default function ProductFilter({ products, searchParams }) {
 
                     {/* Product Grid */}
                     <section>
-                        <h2 className={`text-4xl font-bold mb-4 ${playfair_display.className}`}>
+                        <h2 className={`text-4xl font-bold mb-4 ${playfair.className}`}>
                             All Products
                         </h2>
 

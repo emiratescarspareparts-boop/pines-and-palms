@@ -1,21 +1,7 @@
 'use client';
 
-import { Fira_Sans, Poppins } from 'next/font/google';
 import Link from 'next/link';
-
-const firaSans = Fira_Sans({
-    weight: ['400', '700'],
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-fira-sans',
-});
-
-const poppins = Poppins({
-    subsets: ['latin'],
-    display: 'swap',
-    variable: '--font-poppins',
-    weight: ['600'],
-});
+import { firaSans, poppins } from '../../../../../../fonts';
 
 const SECTIONS = [
     { id: 'compatibility', label: 'Compatibility' },
@@ -81,7 +67,6 @@ export default function ProductTabs({ product, slug }) {
                 ))}
             </nav>
 
-            {/* scroll-mt leaves room for the sticky nav when jumping to a section */}
 
             {/* Compatibility */}
             <section id="compatibility" className="scroll-mt-16 mb-10">
