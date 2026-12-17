@@ -1,7 +1,7 @@
 import {
     getSheetsAuth,
     getDispatchAndInquiryByToken,
-} from '../../../public/lib/quote-sheet';
+} from '../../lib/quote-sheet';
 
 export default async function handler(req, res) {
     if (req.method !== 'GET') {

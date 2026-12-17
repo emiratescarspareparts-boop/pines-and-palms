@@ -8,6 +8,7 @@ const CUSTOMER_TAB = process.env.CUSTOMER_SHEET_NAME || 'emirates-car-sheet'
 const SUPPLIERS_TAB = process.env.SUPPLIERS_SHEET_NAME || 'supplier-sheets'
 const DISPATCHES_TAB = 'Dispatches';
 const QUOTES_TAB = 'Quotes';
+const safeStr = (val) => (val === null || val === undefined ? '' : String(val).trim());
 
 const privateKey = (process.env.EMIRATES_CAR_FORMS_PRIVATE_KEY || '').replace(/\\n/g, '\n');
 if (!privateKey || !process.env.EMIRATES_CAR_CLIENT_EMAIL) {
@@ -158,8 +159,9 @@ export async function getDispatchAndInquiryByToken(auth, token) {
 
     return {
         dispatch,
-        supplierName: supRow ? (supRow[9] || supRow[1] | '').trim() : dispatch.supplierRefNo,
-
+        supplierName: supRow
+            ? safeStr(supRow[9]) || safeStr(supRow[1]) || dispatch.supplierRefNo
+            : dispatch.supplierRefNo,
         // Safe public fields ONLY (never expose buyer contact, email, or address to suppliers)
         inquiry: {
             refNo: (inqRow[1] || '').trim(),

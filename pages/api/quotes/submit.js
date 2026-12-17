@@ -2,7 +2,7 @@ import {
     getSheetsAuth,
     getDispatchAndInquiryByToken,
     saveSupplierQuotesBatch,
-} from '../../../public/lib/quote-sheet';
+} from '../../lib/quote-sheet';
 
 const JUNK_BRAND_WORDS = new Set([
     'china',

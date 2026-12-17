@@ -3,13 +3,14 @@ import nodemailer from 'nodemailer';
 import {
   getMatchingSuppliers,
   createDispatchesBatch,
-} from '../../public/lib/quote-sheet';
+} from '../../pages/lib/quote-sheet';
 import {
   createQuoteTransporter,
   sendSupplierRfqEmail,
-} from '../../public/lib/quote-mailer';
+} from '../../pages/lib/quote-mailer';
 
 const sheets = google.sheets('v4');
+
 
 const escapeHtml = (str = '') =>
   String(str)
@@ -30,7 +31,6 @@ async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ message: 'Method not allowed' });
   }
-
   try {
     const scopes = ['https://www.googleapis.com/auth/spreadsheets'];
     const jwt = new google.auth.JWT(
